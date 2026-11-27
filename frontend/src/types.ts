@@ -244,3 +244,67 @@ export interface PositionDto {
   name: string
   disciplineIds: number[]
 }
+
+// Analytics (shares and rates are fractions from 0 to 1)
+
+export interface PeriodDto {
+  from: string
+  to: string
+  days: number
+}
+
+export interface SessionTotalsDto {
+  count: number
+  totalMinutes: number
+  avgFeeling: number | null
+}
+
+export interface SectionDto {
+  kind: SessionKind
+  count: number
+  minutes: number
+}
+
+export interface SessionGroupDto {
+  id: number
+  name: string
+  count: number
+  minutes: number
+  share: number
+}
+
+export interface FormatGroupDto {
+  id: number
+  name: string
+  disciplineId: number
+  count: number
+  minutes: number
+  share: number
+}
+
+export interface ClubGroupDto {
+  id: number | null
+  name: string | null
+  count: number
+  minutes: number
+  share: number
+}
+
+export interface WeekDto {
+  weekStart: string
+  count: number
+  minutes: number
+}
+
+export interface OverviewDto {
+  period: PeriodDto
+  sessions: SessionTotalsDto
+  bySection: SectionDto[]
+  byDiscipline: SessionGroupDto[]
+  byFormat: FormatGroupDto[]
+  byClub: ClubGroupDto[]
+  byCharacter: SessionGroupDto[]
+  weekly: WeekDto[]
+  avgSessionsPerWeek: number
+  activeWeeksShare: number
+}
