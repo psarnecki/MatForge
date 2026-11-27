@@ -60,7 +60,7 @@ describe('customRangeErrors', () => {
   test('rejects an end date before the start date on the end date', () => {
     assert.deepEqual(customRangeErrors('2026-03-31', '2026-01-01', today), {
       from: null,
-      to: 'Choose an end date on or after the start date.',
+      to: "End date can't be before the start date.",
     })
   })
 
