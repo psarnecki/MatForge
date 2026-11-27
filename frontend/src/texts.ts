@@ -269,4 +269,10 @@ export const texts = {
     // Screen reader label for a fight row with an error
     fightInvalid: (row: string) => `${row}, has an error`,
   },
+  dashboard: {
+    fromRequired: 'Choose a start date.',
+    toRequired: 'Choose an end date.',
+    toBeforeFrom: 'Choose an end date on or after the start date.',
+    dateOutOfRange: (lastYear: number) => `Choose a date from 1 Jan 2000 to 31 Dec ${lastYear}.`,
+  },
 }
