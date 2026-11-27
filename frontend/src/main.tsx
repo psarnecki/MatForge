@@ -12,6 +12,7 @@ import './styles/auth.css'
 import './styles/profile.css'
 import './styles/sessions.css'
 import './styles/competitions.css'
+import './styles/analytics.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

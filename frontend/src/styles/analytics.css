@@ -1,0 +1,186 @@
+/* Title on the left, filter and period on the right, wrapping under the title when there is no room */
+.analytics-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 8px;
+}
+
+.analytics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.analytics-filter {
+  display: flex;
+  gap: 12px;
+}
+
+.analytics-filter .field {
+  width: 180px;
+}
+
+/* No label above the period, so it lines up with the selects */
+.analytics-period {
+  margin-top: 24px;
+}
+
+.analytics-period .segments button {
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.analytics-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.analytics-custom .field {
+  width: 180px;
+}
+
+/* Aligns with the inputs below their labels */
+.analytics-custom .button {
+  margin-top: 24px;
+}
+
+.analytics-error {
+  margin-top: 24px;
+  color: var(--brand-text);
+}
+
+.analytics-empty {
+  margin-top: 32px;
+}
+
+.analytics-empty .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  text-decoration: none;
+}
+
+.analytics-section {
+  margin-top: 32px;
+}
+
+.analytics-section h2 {
+  margin-bottom: 16px;
+}
+
+.analytics-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.analytics-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-stat-value {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-stat-label {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.analytics-stat-note {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-skeleton {
+  background: var(--line);
+}
+
+.analytics-skeleton-heading {
+  width: 160px;
+  height: 31px;
+  margin-bottom: 16px;
+}
+
+.analytics-skeleton-stat {
+  height: 64px;
+}
+
+@media (max-width: 575px) {
+  .analytics-controls,
+  .analytics-period {
+    width: 100%;
+  }
+
+  .analytics-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .analytics-filter .field,
+  .analytics-custom .field {
+    width: auto;
+  }
+
+  .analytics-period {
+    margin-top: 0;
+  }
+
+  /* Six periods in two rows of three */
+  .analytics-period .segments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .analytics-period .segments button {
+    padding: 0 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .analytics-period .segments button:nth-child(3n) {
+    border-right: 0;
+  }
+
+  .analytics-period .segments button:nth-child(n + 4) {
+    border-bottom: 0;
+  }
+
+  .analytics-custom {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-custom .button {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .analytics-empty .button {
+    width: 100%;
+  }
+
+  .analytics-totals {
+    gap: 12px;
+  }
+
+  .analytics-stat-value {
+    font-size: 28px;
+  }
+}

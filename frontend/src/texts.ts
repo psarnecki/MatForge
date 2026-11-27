@@ -1,3 +1,6 @@
+// Thousands separators and at most one decimal (2,354.3)
+const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+
 const monthNames = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -270,9 +273,35 @@ export const texts = {
     fightInvalid: (row: string) => `${row}, has an error`,
   },
   dashboard: {
+    title: 'Dashboard',
+    period: 'Period',
+    periods: {
+      'this-month': 'This month',
+      'last-30-days': 'Last 30 days',
+      'last-90-days': 'Last 90 days',
+      'this-year': 'This year',
+      'all-time': 'All time',
+      custom: 'Custom',
+    },
+    from: 'From',
+    to: 'To',
+    apply: 'Apply',
+    discipline: 'Discipline',
+    allDisciplines: 'All disciplines',
+    format: 'Format',
+    allFormats: 'All formats',
+    empty: 'Log a training session to see your numbers for this period.',
+    logTraining: 'Log training',
+    overview: 'Overview',
+    number: (value: number) => numberFormat.format(value),
+    sessions: 'Sessions',
+    hours: 'Hours',
+    perWeek: 'Sessions per week',
+    sectionSplit: (grappling: number, other: number) =>
+      `${numberFormat.format(grappling)} grappling, ${numberFormat.format(other)} other`,
     fromRequired: 'Choose a start date.',
     toRequired: 'Choose an end date.',
-    toBeforeFrom: 'Choose an end date on or after the start date.',
+    toBeforeFrom: 'End date can\'t be before the start date.',
     dateOutOfRange: (lastYear: number) => `Choose a date from 1 Jan 2000 to 31 Dec ${lastYear}.`,
   },
 }
