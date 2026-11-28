@@ -1,8 +1,11 @@
+using System.Globalization;
 using MatForge.Data.Entities;
+using MatForge.Data.Enums;
 
 namespace MatForge.Data.Seed;
 
-public record DemoData(List<Club> Clubs, List<UserBelt> Belts, List<TrainingSession> Sessions, List<Competition> Competitions);
+public record DemoData(List<Club> Clubs, List<UserBelt> Belts, List<TrainingSession> Sessions, List<Competition> Competitions,
+    List<Goal> Goals);
 
 // Five years of a competitive grappler's training, aligned to the week of the end date
 public static class DemoDataGenerator
@@ -37,7 +40,8 @@ public static class DemoDataGenerator
 
         // The next competition is already planned, a few weeks after the end date
         var upcomingSaturday = endWeekMonday.AddDays(7 * DemoCompetitions.UpcomingWeeks + 5);
-        competitions.Add(competitionPlan.ForWeek(-DemoCompetitions.UpcomingWeeks, upcomingSaturday)!);
+        var upcoming = competitionPlan.ForWeek(-DemoCompetitions.UpcomingWeeks, upcomingSaturday)!;
+        competitions.Add(upcoming);
 
         // The whole last week is drawn first, so dropping the days after the end date moves nothing before it
         sessions.RemoveAll(s => s.Date > endDate);
@@ -47,6 +51,23 @@ public static class DemoDataGenerator
             DisciplineId = dictionary.Disciplines["bjj"], BeltId = dictionary.Belts[("bjj", "brown")], Degree = 0
         };
 
-        return new DemoData(clubs, [belt], sessions, competitions);
+        // Goals use no random numbers, so the history above stays the same
+        var monthStart = new DateOnly(endDate.Year, endDate.Month, 1);
+        List<Goal> goals =
+        [
+            new()
+            {
+                Type = GoalType.CompetitionPrep, Title = $"Prepare for {upcoming.Name}", Competition = upcoming,
+                StartDate = upcoming.Date.AddDays(-56), TargetValue = 30
+            },
+            new()
+            {
+                Type = GoalType.SparringRoundCount,
+                Title = $"60 sparring rounds in {monthStart.ToString("MMMM", CultureInfo.InvariantCulture)}",
+                StartDate = monthStart, EndDate = monthStart.AddMonths(1).AddDays(-1), TargetValue = 60
+            }
+        ];
+
+        return new DemoData(clubs, [belt], sessions, competitions, goals);
     }
 }
