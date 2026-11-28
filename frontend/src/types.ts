@@ -368,3 +368,57 @@ export interface SparringDto {
   finishesAgainst: FinishesDto
   trend: TrendDto
 }
+
+export interface FightTotalsDto {
+  competitions: number
+  fights: number
+  wins: number
+  losses: number
+  draws: number
+  winRate: number | null
+  gold: number
+  silver: number
+  bronze: number
+}
+
+export interface MethodGroupDto {
+  method: FightMethod
+  count: number
+  share: number
+}
+
+export interface MethodsDto {
+  wins: MethodGroupDto[]
+  losses: MethodGroupDto[]
+}
+
+export interface FightFinishesDto {
+  total: number
+  byTechnique: FinishGroupDto[]
+  byCategory: FinishGroupDto[]
+}
+
+export interface TimelineItemDto {
+  competitionId: number
+  date: string
+  name: string
+  place: number | null
+  fights: number
+  wins: number
+  losses: number
+}
+
+export interface PreviousFightsDto {
+  fights: number
+  winRate: number | null
+}
+
+export interface CompetitionAnalyticsDto {
+  totals: FightTotalsDto
+  methods: MethodsDto
+  finishesFor: FightFinishesDto
+  finishesAgainst: FightFinishesDto
+  timeline: TimelineItemDto[]
+  previous: PreviousFightsDto
+  winRateDelta: number | null
+}
