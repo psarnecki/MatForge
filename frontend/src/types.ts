@@ -422,3 +422,63 @@ export interface CompetitionAnalyticsDto {
   previous: PreviousFightsDto
   winRateDelta: number | null
 }
+
+export type InsightType = 'Strength' | 'Weakness' | 'Trend' | 'Info'
+
+export type InsightStatus = 'Ok' | 'InsufficientData'
+
+export type FinishInsightRule =
+  | 'DominantFinisherTechnique'
+  | 'DominantFinisherCategory'
+  | 'RecurringLossTechnique'
+  | 'RecurringLossCategory'
+  | 'StrongPosition'
+  | 'VulnerablePosition'
+
+export interface FinishInsightDto {
+  rule: FinishInsightRule
+  type: InsightType
+  params: FinishGroupDto
+}
+
+export interface WinRateChangeDto {
+  winRate: number
+  previousWinRate: number
+  delta: number
+}
+
+export interface WinRateChangeInsightDto {
+  rule: 'ImprovingWinRate' | 'DecliningWinRate'
+  type: InsightType
+  params: WinRateChangeDto
+}
+
+// Delta is the competition win rate minus the training win rate
+export interface WinRateGapDto {
+  trainingWinRate: number
+  competitionWinRate: number
+  delta: number
+}
+
+export interface WinRateGapInsightDto {
+  rule: 'CompetitionVsTrainingGap'
+  type: InsightType
+  params: WinRateGapDto
+}
+
+// The params shape depends on the rule code
+export type InsightDto = FinishInsightDto | WinRateChangeInsightDto | WinRateGapInsightDto
+
+// Samples are the rounds or fights in the period and items are empty when there are too few samples
+export interface SideInsightsDto {
+  status: InsightStatus
+  samples: number
+  minSamples: number
+  items: InsightDto[]
+}
+
+export interface InsightsDto {
+  training: SideInsightsDto
+  competition: SideInsightsDto
+  comparison: InsightDto[]
+}
