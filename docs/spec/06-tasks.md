@@ -85,9 +85,10 @@ Work in order. Each task is a small, testable increment with its own Definition 
 - Also done here (D-49): page-wide empty state only without sessions and competitions, insights merged by type with the side in each sentence, no link on the competition missing-data line, percentages rounded half away from zero like the API (100%), `MedalSquare` and `PlaceText` shared, four phone tabs in two rows.
 - Accept: every rule code has a sentence in `texts.ts` and renders correctly with its params; demo data shows strengths and weaknesses.
 
-**T16 Goals** [01 §4.8, 02 §7, 03 §8, 04 §4.6] (MUST)
+**T16 Goals** [01 §4.8, 02 §7, 03 §8, 04 §4.6] (MUST, done)
 - Goal calculator taking `today` as a parameter, service, validators (I-06), controller, UI.
 - Demo data: the demo seeder also creates 2 goals for the demo user (D-47).
+- Also done here (D-50): list order by state and end date, `400` for fields a type does not use, Delete goal in the edit dialog, Archive/Restore as a form save, two demo goals (prep goal and a five-week round goal), state colors.
 - Accept: **GT-05** passes; competition used by a goal cannot be deleted (409); archive works.
 
 ## Phase 6: Remaining modules and polish
