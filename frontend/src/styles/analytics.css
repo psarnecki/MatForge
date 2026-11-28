@@ -122,6 +122,109 @@
   height: 64px;
 }
 
+.analytics-skeleton-chart {
+  height: 200px;
+  margin-top: 56px;
+}
+
+.analytics-subheading {
+  margin: 32px 0 12px;
+}
+
+.analytics-tooltip {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-tooltip-title {
+  font-weight: 600;
+}
+
+.analytics-note {
+  margin-top: 32px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 48px;
+  margin-top: 8px;
+}
+
+.analytics-bar-list h3 {
+  margin-bottom: 8px;
+}
+
+.analytics-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics-bar-row {
+  display: grid;
+  grid-template-areas: 'name bar count share';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px 56px;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.analytics-bar-name {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.analytics-bar-track {
+  grid-area: bar;
+  height: 8px;
+  background: var(--line);
+}
+
+.analytics-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+
+.analytics-bars-win .analytics-bar-fill {
+  background: var(--win);
+}
+
+.analytics-bars-loss .analytics-bar-fill {
+  background: var(--loss);
+}
+
+.analytics-bar-count,
+.analytics-bar-share {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-bar-count {
+  grid-area: count;
+  font-weight: 600;
+}
+
+.analytics-bar-share {
+  grid-area: share;
+  color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  .analytics-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 575px) {
   .analytics-controls,
   .analytics-period {
@@ -182,5 +285,13 @@
 
   .analytics-stat-value {
     font-size: 28px;
+  }
+
+  /* Name and numbers on one line, the bar under them */
+  .analytics-bar-row {
+    grid-template-areas:
+      'name count share'
+      'bar bar bar';
+    grid-template-columns: minmax(0, 1fr) 48px 56px;
   }
 }

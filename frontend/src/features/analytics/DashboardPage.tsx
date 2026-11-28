@@ -4,7 +4,7 @@ import { todayIso } from '../../lib/dates'
 import { texts } from '../../texts'
 import { DashboardFilter } from './DashboardFilter'
 import { DashboardSkeleton } from './DashboardSkeleton'
-import { OverviewTotals } from './OverviewTotals'
+import { OverviewSection } from './OverviewSection'
 import { PeriodSelector } from './PeriodSelector'
 import { dashboardSearchParams, readDashboardQuery, type DashboardQuery } from './periods'
 import { useOverview } from './useAnalytics'
@@ -53,10 +53,7 @@ export function DashboardPage() {
           </Link>
         </div>
       ) : (
-        <section className="analytics-section" aria-labelledby="analytics-overview">
-          <h2 id="analytics-overview">{texts.dashboard.overview}</h2>
-          <OverviewTotals overview={overview.data} />
-        </section>
+        <OverviewSection overview={overview.data} />
       )}
     </div>
   )
