@@ -109,7 +109,7 @@ public class GoalTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task List_is_ordered_by_state_then_nearest_end_date_with_no_end_date_last_then_id()
+    public async Task List_is_ordered_by_state_then_end_date_with_no_end_date_last_then_id()
     {
         var user = await fixture.CreateLoggedInUserAsync();
         var competitionId = await CreateCompetitionAsync(user, Today.AddDays(5));
@@ -122,16 +122,17 @@ public class GoalTests(DatabaseFixture fixture)
         var laterInProgressIn20Days = await CreateAsync(user, Manual(20, end: Today.AddDays(20)));
         var expired2DaysAgo = await CreateAsync(user, Manual(0, end: Today.AddDays(-2)));
         var achievedNoEnd = await CreateAsync(user, Manual(100));
+        var achieved5DaysAgo = await CreateAsync(user, Manual(100, end: Today.AddDays(-5)));
 
         var goals = await ListAsync(user, "");
 
         goals.Select(g => g.Id).Should().Equal(
             prepIn5Days.Id, inProgressIn20Days.Id, laterInProgressIn20Days.Id, inProgressNoEnd.Id,
-            achievedIn3Days.Id, achievedNoEnd.Id,
-            expired10DaysAgo.Id, expired2DaysAgo.Id);
+            achievedIn3Days.Id, achieved5DaysAgo.Id, achievedNoEnd.Id,
+            expired2DaysAgo.Id, expired10DaysAgo.Id);
         goals.Select(g => g.State).Should().Equal(
             GoalState.InProgress, GoalState.InProgress, GoalState.InProgress, GoalState.InProgress,
-            GoalState.Achieved, GoalState.Achieved,
+            GoalState.Achieved, GoalState.Achieved, GoalState.Achieved,
             GoalState.Expired, GoalState.Expired);
     }
 

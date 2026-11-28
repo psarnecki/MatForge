@@ -10,7 +10,7 @@ public class GoalService(AppDbContext db, ICurrentUser currentUser) : IGoalServi
 {
     private Guid UserId => currentUser.UserId ?? throw new InvalidOperationException("No user is logged in.");
 
-    // For GET /api/goals (in progress, achieved, then expired; the nearest end date first, no end date last, then id)
+    // For GET /api/goals (in progress by the nearest end date, then achieved and expired by the most recent end date, with no end date last, then id)
     public async Task<List<GoalDto>> GetAllAsync(GoalListQuery query, CancellationToken cancellationToken)
     {
         var goals = await db.Goals
@@ -25,7 +25,7 @@ public class GoalService(AppDbContext db, ICurrentUser currentUser) : IGoalServi
         return calculated
             .OrderBy(c => c.Progress.State)
             .ThenBy(c => EndOf(c.Goal) == null)
-            .ThenBy(c => EndOf(c.Goal))
+            .ThenBy(c => c.Progress.State == GoalState.InProgress ? EndOf(c.Goal)?.DayNumber : -EndOf(c.Goal)?.DayNumber)
             .ThenBy(c => c.Goal.Id)
             .Select(c => ToDto(c.Goal, c.Progress))
             .ToList();
