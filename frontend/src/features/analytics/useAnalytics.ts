@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, errorMessage } from '../../api/apiFetch'
-import type { CompetitionAnalyticsDto, OverviewDto, SparringDto } from '../../types'
+import type { CompetitionAnalyticsDto, InsightsDto, OverviewDto, SparringDto } from '../../types'
 import { filterQuery, overviewQuery, type DashboardQuery } from './periods'
 
 // Results are stored with their path, so a response for an older period is never shown
@@ -45,4 +45,8 @@ export function useSparring(query: DashboardQuery) {
 
 export function useCompetitionAnalytics(query: DashboardQuery) {
   return useAnalyticsData<CompetitionAnalyticsDto>(`/analytics/competitions${filterQuery(query)}`)
+}
+
+export function useInsights(query: DashboardQuery) {
+  return useAnalyticsData<InsightsDto>(`/analytics/insights${filterQuery(query)}`)
 }
