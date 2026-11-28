@@ -103,7 +103,7 @@ public class CompetitionListQueryValidator : AbstractValidator<CompetitionListQu
         // Both dates are optional, but when both are given they are in order
         RuleFor(q => q.To)
             .Must((query, to) => to >= query.From)
-            .WithMessage("Choose an end date that is not before the start date.")
+            .WithMessage("End date can't be before the start date.")
             .When(q => q.From != null && q.To != null);
     }
 }

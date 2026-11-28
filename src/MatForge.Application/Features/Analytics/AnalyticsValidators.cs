@@ -25,7 +25,7 @@ public class AnalyticsQueryValidator : AbstractValidator<AnalyticsQuery>
             }
             else if (context.InstanceToValidate.To == null && from > Today())
             {
-                context.AddFailure("Choose a start date that is not after today.");
+                context.AddFailure("Start date can't be after today.");
             }
         });
 
@@ -49,7 +49,7 @@ public class AnalyticsQueryValidator : AbstractValidator<AnalyticsQuery>
             }
             else if (from != null && to < from)
             {
-                context.AddFailure("Choose an end date that is not before the start date.");
+                context.AddFailure("End date can't be before the start date.");
             }
         });
     }

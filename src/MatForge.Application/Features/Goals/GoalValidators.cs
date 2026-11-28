@@ -44,7 +44,7 @@ public class GoalRequestFieldsValidator : AbstractValidator<GoalRequest>
         // A prep goal already fails on any end date
         RuleFor(r => r.EndDate)
             .Must((request, end) => end >= request.StartDate)
-            .WithMessage("Choose an end date that is not before the start date.")
+            .WithMessage("End date can't be before the start date.")
             .When(r => r.Type != GoalType.CompetitionPrep && r.StartDate != null && r.EndDate != null);
     }
 }
@@ -73,7 +73,7 @@ public class GoalRequestValidator : AbstractValidator<GoalRequest>
             }
             else if (context.InstanceToValidate.StartDate > competitionDate)
             {
-                context.AddFailure(nameof(GoalRequest.StartDate), "Choose a start date on or before the competition date.");
+                context.AddFailure(nameof(GoalRequest.StartDate), "Start date can't be after the competition date.");
             }
         }).When(r => r.Type == GoalType.CompetitionPrep);
     }

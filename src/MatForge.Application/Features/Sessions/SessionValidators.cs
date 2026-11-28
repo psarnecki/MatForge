@@ -194,7 +194,7 @@ public class SessionListQueryValidator : AbstractValidator<SessionListQuery>
 
             if (to < from)
             {
-                context.AddFailure("Choose an end date that is not before the start date.");
+                context.AddFailure("End date can't be before the start date.");
             }
             else if (to.Value.DayNumber - from.Value.DayNumber > MaxRangeDays)
             {
