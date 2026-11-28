@@ -166,12 +166,12 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             new
             {
                 Type = GoalType.CompetitionPrep, Title = "Prepare for Poznań No-Gi Open", Competition = upcoming,
-                StartDate = (DateOnly?)new DateOnly(2026, 10, 31), EndDate = (DateOnly?)null, TargetValue = (int?)30
+                StartDate = (DateOnly?)new DateOnly(2026, 10, 31), EndDate = (DateOnly?)null, TargetValue = (int?)50
             },
             new
             {
-                Type = GoalType.SparringRoundCount, Title = "60 sparring rounds in November",
-                StartDate = (DateOnly?)new DateOnly(2026, 11, 1), EndDate = (DateOnly?)new DateOnly(2026, 11, 30), TargetValue = (int?)60
+                Type = GoalType.SparringRoundCount, Title = "100 sparring rounds in November",
+                StartDate = (DateOnly?)new DateOnly(2026, 11, 1), EndDate = (DateOnly?)new DateOnly(2026, 11, 30), TargetValue = (int?)100
             }
         }, options => options.WithStrictOrdering().ExcludingMissingMembers());
     }

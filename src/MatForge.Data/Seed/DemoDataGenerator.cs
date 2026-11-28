@@ -58,13 +58,13 @@ public static class DemoDataGenerator
             new()
             {
                 Type = GoalType.CompetitionPrep, Title = $"Prepare for {upcoming.Name}", Competition = upcoming,
-                StartDate = upcoming.Date.AddDays(-56), TargetValue = 30
+                StartDate = upcoming.Date.AddDays(-56), TargetValue = 50
             },
             new()
             {
                 Type = GoalType.SparringRoundCount,
-                Title = $"60 sparring rounds in {monthStart.ToString("MMMM", CultureInfo.InvariantCulture)}",
-                StartDate = monthStart, EndDate = monthStart.AddMonths(1).AddDays(-1), TargetValue = 60
+                Title = $"100 sparring rounds in {monthStart.ToString("MMMM", CultureInfo.InvariantCulture)}",
+                StartDate = monthStart, EndDate = monthStart.AddMonths(1).AddDays(-1), TargetValue = 100
             }
         ];
 
