@@ -1,16 +1,19 @@
 import { texts } from '../../texts'
 import type { SparringDto } from '../../types'
-import { recordSegments } from './chartData'
+import { comparisonText, recordSegments } from './chartData'
+import type { PeriodKey } from './periods'
 import { TrendChart } from './TrendChart'
 
 interface RecordStripProps {
   sparring: SparringDto
+  period: PeriodKey
   // Length of the period, which is also the length of the previous period
   days: number
 }
 
-export function RecordStrip({ sparring, days }: RecordStripProps) {
+export function RecordStrip({ sparring, period, days }: RecordStripProps) {
   const { totals, trend } = sparring
+  const comparison = comparisonText(period, trend.winRateDelta, days)
 
   return (
     <div className="analytics-record">
@@ -30,11 +33,7 @@ export function RecordStrip({ sparring, days }: RecordStripProps) {
         <div className="analytics-record-meta">
           <b>{texts.dashboard.percent(totals.winRate ?? 0)}</b>
           <span>{texts.dashboard.winRateOver(totals.rounds)}</span>
-          <span>
-            {trend.winRateDelta === null
-              ? texts.dashboard.noComparison(days)
-              : texts.dashboard.winRateChange(trend.winRateDelta, days)}
-          </span>
+          {comparison && <span>{comparison}</span>}
         </div>
       </div>
       <div className="analytics-record-bar" aria-hidden="true">

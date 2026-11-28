@@ -15,8 +15,10 @@ const topCount = 5
 export function FinishColumn({ title, finishes, tone }: FinishColumnProps) {
   return (
     <div className="analytics-finishes">
-      <h3>{title}</h3>
-      <p className="analytics-bar-note">{texts.dashboard.finishCount(finishes.total)}</p>
+      <div>
+        <h3>{title}</h3>
+        <p className="analytics-bar-note">{texts.dashboard.finishCount(finishes.total)}</p>
+      </div>
       {finishes.total === 0 ? (
         <p className="analytics-note">{texts.dashboard.noFinishes}</p>
       ) : (

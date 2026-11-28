@@ -1,16 +1,18 @@
 import { texts } from '../../texts'
 import type { SparringDto } from '../../types'
 import { FinishColumn } from './FinishColumn'
+import type { PeriodKey } from './periods'
 import { RecordStrip } from './RecordStrip'
 
 interface SparringSectionProps {
   sparring: SparringDto | null
   error: string | null
+  period: PeriodKey
   days: number
   filtered: boolean
 }
 
-export function SparringSection({ sparring, error, days, filtered }: SparringSectionProps) {
+export function SparringSection({ sparring, error, period, days, filtered }: SparringSectionProps) {
   let content
   if (error) {
     content = (
@@ -25,8 +27,8 @@ export function SparringSection({ sparring, error, days, filtered }: SparringSec
   } else {
     content = (
       <>
-        <RecordStrip sparring={sparring} days={days} />
-        <div className="analytics-columns">
+        <RecordStrip sparring={sparring} period={period} days={days} />
+        <div className="analytics-columns analytics-finish-grid">
           <FinishColumn title={texts.dashboard.finishesFor} finishes={sparring.finishesFor} tone="win" />
           <FinishColumn title={texts.dashboard.finishesAgainst} finishes={sparring.finishesAgainst} tone="loss" />
         </div>

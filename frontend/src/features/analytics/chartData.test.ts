@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { texts } from '../../texts.ts'
 import type { RoundTotalsDto, TrendBucket, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
-import { dateTickLabel, recordSegments, toBarRows, trendAxis, trendChartData, weeklyAxis } from './chartData.ts'
+import { comparisonText, dateTickLabel, recordSegments, toBarRows, trendAxis, trendChartData, weeklyAxis } from './chartData.ts'
 
 // Consecutive Monday weeks starting at the given Monday
 function weeks(firstMonday: string, count: number): WeekDto[] {
@@ -149,5 +149,17 @@ describe('winRateChange', () => {
     assert.equal(texts.dashboard.winRateChange(0.2334, 90), '+23.3 points vs the previous 90 days')
     assert.equal(texts.dashboard.winRateChange(-0.05, 30), '-5.0 points vs the previous 30 days')
     assert.equal(texts.dashboard.winRateChange(-0.0004, 1817), '0.0 points vs the previous 1,817 days')
+  })
+})
+
+describe('comparisonText', () => {
+  test('shows the change or says there are too few rounds', () => {
+    assert.equal(comparisonText('last-90-days', 0.2334, 90), '+23.3 points vs the previous 90 days')
+    assert.equal(comparisonText('custom', null, 45), 'Not enough rounds to compare with the previous 45 days.')
+  })
+
+  test('all time has no comparison', () => {
+    assert.equal(comparisonText('all-time', null, 1819), null)
+    assert.equal(comparisonText('all-time', 0.1, 1819), null)
   })
 })

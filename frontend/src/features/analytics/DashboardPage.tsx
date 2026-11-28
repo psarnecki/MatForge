@@ -79,6 +79,7 @@ export function DashboardPage() {
             <SparringSection
               sparring={sparring.data}
               error={sparring.error}
+              period={query.period}
               days={overview.data.period.days}
               filtered={query.disciplineId !== null}
             />

@@ -1,6 +1,7 @@
 import { parseIsoDate } from '../../lib/dates.ts'
 import { texts } from '../../texts.ts'
 import type { RoundResult, RoundTotalsDto, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
+import type { PeriodKey } from './periods.ts'
 
 export type WeekTickMode = 'day' | 'month' | 'year'
 
@@ -101,4 +102,12 @@ export function recordSegments(totals: RoundTotalsDto): RecordSegment[] {
     { result: 'Draw', percent: (totals.draws / totals.rounds) * 100 },
   ]
   return parts.filter((part) => part.percent > 0)
+}
+
+// All time has no previous period, so it has nothing to compare with
+export function comparisonText(period: PeriodKey, winRateDelta: number | null, days: number): string | null {
+  if (period === 'all-time') {
+    return null
+  }
+  return winRateDelta === null ? texts.dashboard.noComparison(days) : texts.dashboard.winRateChange(winRateDelta, days)
 }

@@ -37,7 +37,7 @@ export function WeeklyChart({ weekly }: { weekly: WeekDto[] }) {
               ) : null
             }}
           />
-          <Bar dataKey="count" fill="var(--text)" radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+          <Bar dataKey="count" fill="var(--brand)" radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
