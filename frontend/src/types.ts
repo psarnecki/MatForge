@@ -184,6 +184,40 @@ export interface CompetitionRequest {
   fights: FightRequest[]
 }
 
+export type GoalType = 'TrainingCount' | 'SparringRoundCount' | 'CompetitionPrep' | 'Manual'
+
+export type GoalState = 'InProgress' | 'Achieved' | 'Expired'
+
+export interface GoalDto {
+  id: number
+  type: GoalType
+  title: string
+  description: string | null
+  startDate: string | null
+  endDate: string | null
+  targetValue: number | null
+  competitionId: number | null
+  manualProgressPercent: number | null
+  isArchived: boolean
+  currentValue: number | null
+  // A share from 0 to 1, null for a competition prep goal without a target
+  progress: number | null
+  state: GoalState
+  daysRemaining: number | null
+}
+
+export interface GoalRequest {
+  type: GoalType
+  title: string
+  description: string | null
+  startDate: string | null
+  endDate: string | null
+  targetValue: number | null
+  competitionId: number | null
+  manualProgressPercent: number | null
+  isArchived: boolean
+}
+
 export interface LookupsDto {
   disciplines: DisciplineDto[]
   characters: TrainingCharacterDto[]

@@ -294,6 +294,33 @@ export const texts = {
     // Screen reader label for a fight row with an error
     fightInvalid: (row: string) => `${row}, has an error`,
   },
+  goals: {
+    title: 'Goals',
+    newGoal: 'New goal',
+    types: {
+      TrainingCount: 'Training count',
+      SparringRoundCount: 'Sparring rounds',
+      CompetitionPrep: 'Competition prep',
+      Manual: 'Manual goal',
+    },
+    // "Training count, 1-31 Oct"
+    subtitle: (type: string, detail: string) => `${type}, ${detail}`,
+    dayMonth: (date: Date) => `${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}`,
+    dayMonthYear: (date: Date) => `${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`,
+    range: (from: string, to: string) => `${from}-${to}`,
+    withYear: (text: string, year: number) => `${text} ${year}`,
+    from: (date: string) => `from ${date}`,
+    until: (date: string) => `until ${date}`,
+    count: (current: number, target: number) => `${numberFormat.format(current)} / ${numberFormat.format(target)}`,
+    percent: (value: number) => `${value}%`,
+    days: (count: number) => (count === 1 ? '1 day' : `${numberFormat.format(count)} days`),
+    sessionsSince: (count: number, date: string) => `${sessionCount(count)} since ${date}`,
+    daysLeft: (count: number) => (count === 0 ? 'Last day' : count === 1 ? '1 day left' : `${numberFormat.format(count)} days left`),
+    achieved: 'Achieved',
+    expired: 'Expired',
+    countdown: 'Countdown',
+    noEndDate: 'No end date',
+  },
   dashboard: {
     title: 'Dashboard',
     period: 'Period',
