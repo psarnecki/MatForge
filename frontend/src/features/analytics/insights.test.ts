@@ -123,10 +123,10 @@ describe('groupInsights', () => {
     const groups = groupInsights({ training: side('InsufficientData', 6, 10), competition: side('InsufficientData', 3, 5), comparison: [] }, 30)
     assert.deepEqual(groups, {
       missing: [
-        { side: 'training', text: 'Sparring insights need at least 10 rounds in the period. You have 6.' },
+        { side: 'training', text: 'Sparring insights need at least 10 rounds in the selected period. You have 6.' },
         {
           side: 'competition',
-          text: 'Competition insights need at least 5 fights in the period. You have 3. Add fights or choose a longer period.',
+          text: 'Competition insights need at least 5 fights in the selected period. You have 3. Add fights or choose a longer period.',
         },
       ],
       anyOk: false,
@@ -142,8 +142,8 @@ describe('groupInsights', () => {
     assert.deepEqual(
       groups.missing.map((line) => line.text),
       [
-        'Sparring insights need at least 1 round in the period. You have 0.',
-        'Competition insights need at least 1 fight in the period. You have 0. Add fights or choose a longer period.',
+        'Sparring insights need at least 1 round in the selected period. You have 0.',
+        'Competition insights need at least 1 fight in the selected period. You have 0. Add fights or choose a longer period.',
       ],
     )
   })

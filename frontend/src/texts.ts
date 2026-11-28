@@ -382,7 +382,7 @@ export const texts = {
     weaknesses: 'Weaknesses',
     trend: 'Trend',
     info: 'Info',
-    nothingStandsOut: 'Nothing stands out in this period.',
+    nothingStandsOut: 'Nothing stands out in the selected period.',
     fromRequired: 'Choose a start date.',
     toRequired: 'Choose an end date.',
     toBeforeFrom: 'End date can\'t be before the start date.',
@@ -409,9 +409,9 @@ export const texts = {
       CompetitionVsTrainingGap: (p: WinRateGapDto) =>
         `Your competition win rate (${percent(p.competitionWinRate)}) is ${Math.abs(points(p.delta)).toFixed(1)} points ${p.delta < 0 ? 'lower' : 'higher'} than your sparring win rate (${percent(p.trainingWinRate)}).`,
       notEnoughRounds: (minSamples: number, samples: number) =>
-        `Sparring insights need at least ${minSamples === 1 ? '1 round' : `${numberFormat.format(minSamples)} rounds`} in the period. You have ${numberFormat.format(samples)}.`,
+        `Sparring insights need at least ${minSamples === 1 ? '1 round' : `${numberFormat.format(minSamples)} rounds`} in the selected period. You have ${numberFormat.format(samples)}.`,
       notEnoughFights: (minSamples: number, samples: number) =>
-        `Competition insights need at least ${minSamples === 1 ? '1 fight' : `${numberFormat.format(minSamples)} fights`} in the period. You have ${numberFormat.format(samples)}. Add fights or choose a longer period.`,
+        `Competition insights need at least ${minSamples === 1 ? '1 fight' : `${numberFormat.format(minSamples)} fights`} in the selected period. You have ${numberFormat.format(samples)}. Add fights or choose a longer period.`,
     },
   },
 }
