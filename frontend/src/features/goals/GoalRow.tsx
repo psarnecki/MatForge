@@ -5,6 +5,7 @@ interface GoalRowProps {
   goal: GoalDto
   competition: CompetitionSummaryDto | undefined
   today: string
+  onEdit: (goal: GoalDto) => void
 }
 
 const badgeClass = {
@@ -13,13 +14,17 @@ const badgeClass = {
   Expired: 'goals-badge goals-badge-expired',
 }
 
-export function GoalRow({ goal, competition, today }: GoalRowProps) {
+export function GoalRow({ goal, competition, today, onEdit }: GoalRowProps) {
   const width = goalBarWidth(goal)
 
   return (
     <li className="goals-row">
       <div className="goals-info">
-        <p className="goals-title">{goal.title}</p>
+        <p className="goals-title">
+          <button type="button" className="goals-title-button" onClick={() => onEdit(goal)}>
+            {goal.title}
+          </button>
+        </p>
         <p className="goals-subtitle">{goalSubtitle(goal, competition, today)}</p>
       </div>
       <div className="goals-progress">

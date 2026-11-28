@@ -127,6 +127,65 @@
   font-size: 20px;
 }
 
+/* The title opens the goal in the edit dialog */
+.goals-title-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.goals-title-button:hover {
+  text-decoration: underline;
+}
+
+.goals-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.goals-form p {
+  margin: 0;
+}
+
+.goals-field .field-hint {
+  margin-top: 4px;
+}
+
+.goals-slider {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--brand);
+}
+
+.goals-form output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.goals-description {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+  resize: vertical;
+}
+
+.goals-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 /* One row per goal from 768 px, as in the mockup */
 @media (min-width: 768px) {
   .goals-row {
@@ -138,6 +197,13 @@
 
   .goals-value {
     text-align: right;
+  }
+}
+
+/* Wider dialog for the goal form, the bottom sheet stays full width on mobile */
+@media (min-width: 576px) {
+  .goals-dialog {
+    width: min(560px, calc(100% - 32px));
   }
 }
 
@@ -159,6 +225,14 @@
   }
 
   .goals-actions .button {
+    width: 100%;
+  }
+
+  .goals-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .goals-dialog-actions .button {
     width: 100%;
   }
 }
