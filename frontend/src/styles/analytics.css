@@ -340,6 +340,103 @@
   margin-top: 0;
 }
 
+/* Competitions and the three medals */
+.analytics-medals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.analytics-record + .analytics-medals,
+.analytics-note + .analytics-medals {
+  margin-top: 32px;
+}
+
+.analytics-methods {
+  margin-top: 32px;
+}
+
+.analytics-timeline {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-timeline th {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.analytics-timeline td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.analytics-timeline-name {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.analytics-timeline-name:hover {
+  text-decoration: underline;
+}
+
+.analytics-timeline-date {
+  white-space: nowrap;
+}
+
+.analytics-timeline-record {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.analytics-timeline-list {
+  display: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.analytics-timeline-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.analytics-timeline-item strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.analytics-timeline-meta {
+  display: block;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-timeline-result {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+}
+
 @media (max-width: 767px) {
   .analytics-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -438,6 +535,23 @@
 
   .analytics-tab-hidden {
     display: none;
+  }
+
+  /* Competitions on one row, the medals on the next */
+  .analytics-medals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .analytics-medals .analytics-stat:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .analytics-timeline {
+    display: none;
+  }
+
+  .analytics-timeline-list {
+    display: block;
   }
 
   .analytics-record {
