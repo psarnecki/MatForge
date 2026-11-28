@@ -142,9 +142,11 @@ describe('percent', () => {
     assert.equal(texts.dashboard.percent(0.1235), '12.4%')
   })
 
-  test('shows zero and one with one decimal', () => {
+  test('shows zero with one decimal and a whole share as 100%', () => {
     assert.equal(texts.dashboard.percent(0), '0.0%')
-    assert.equal(texts.dashboard.percent(1), '100.0%')
+    assert.equal(texts.dashboard.percent(1), '100%')
+    assert.equal(texts.dashboard.percent(0.9995), '100%')
+    assert.equal(texts.dashboard.percent(0.9994), '99.9%')
   })
 
   test('the trend tooltip rounds the same way after the chart scale', () => {

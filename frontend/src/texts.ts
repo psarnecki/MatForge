@@ -28,7 +28,8 @@ const tenths = (share: number) => {
   return Math.sign(hundredths) * Math.round(Math.abs(hundredths) / 10)
 }
 
-const percent = (share: number) => `${(tenths(share) / 10).toFixed(1)}%`
+// A whole share reads as 100% instead of 100.0%
+const percent = (share: number) => (tenths(share) === 1000 ? '100%' : `${(tenths(share) / 10).toFixed(1)}%`)
 
 // Change of a share in percentage points with one decimal (0.2334 is 23.3)
 const points = (delta: number) => tenths(delta) / 10
@@ -391,16 +392,16 @@ export const texts = {
       DominantFinisherTechnique: (p: FinishGroupDto, side: InsightSide) =>
         `${p.name} makes up ${percent(p.share)} of your ${sideName(side)} finishes (${finishCount(p.count)}).`,
       DominantFinisherCategory: (p: FinishGroupDto, side: InsightSide) =>
-        `${p.name} is your main finishing category: ${percent(p.share)} of your ${sideName(side)} finishes (${finishCount(p.count)}).`,
+        `${p.name} is your main finishing category, with ${percent(p.share)} of your ${sideName(side)} finishes (${finishCount(p.count)}).`,
       RecurringLossTechnique: (p: FinishGroupDto, side: InsightSide) =>
         `${p.name} makes up ${percent(p.share)} of the finishes against you in ${sideName(side)} (${finishCount(p.count)}).`,
       RecurringLossCategory: (p: FinishGroupDto, side: InsightSide) =>
-        `${p.name} is the category you lose to most: ${percent(p.share)} of the finishes against you in ${sideName(side)} (${finishCount(p.count)}).`,
+        `${p.name} is the category you lose to most, with ${percent(p.share)} of the finishes against you in ${sideName(side)} (${finishCount(p.count)}).`,
       // Positions are recorded for sparring rounds only
       StrongPosition: (p: FinishGroupDto) =>
-        `${p.name} is your strongest position: ${percent(p.share)} of your sparring finishes with a recorded position (${finishCount(p.count)}).`,
+        `${p.name} is your strongest position, with ${percent(p.share)} of your sparring finishes that have a recorded position (${finishCount(p.count)}).`,
       VulnerablePosition: (p: FinishGroupDto) =>
-        `${percent(p.share)} of the finishes against you in sparring with a recorded position come from ${p.name} (${finishCount(p.count)}).`,
+        `${percent(p.share)} of the finishes against you in sparring that have a recorded position come from ${p.name} (${finishCount(p.count)}).`,
       ImprovingWinRate: (p: WinRateChangeDto, side: InsightSide, days: number) =>
         `Your ${sideName(side)} win rate is up ${Math.abs(points(p.delta)).toFixed(1)} points compared with the previous ${numberFormat.format(days)} days (from ${percent(p.previousWinRate)} to ${percent(p.winRate)}).`,
       DecliningWinRate: (p: WinRateChangeDto, side: InsightSide, days: number) =>
@@ -408,9 +409,9 @@ export const texts = {
       CompetitionVsTrainingGap: (p: WinRateGapDto) =>
         `Your competition win rate (${percent(p.competitionWinRate)}) is ${Math.abs(points(p.delta)).toFixed(1)} points ${p.delta < 0 ? 'lower' : 'higher'} than your sparring win rate (${percent(p.trainingWinRate)}).`,
       notEnoughRounds: (minSamples: number, samples: number) =>
-        `At least ${minSamples === 1 ? '1 sparring round is' : `${numberFormat.format(minSamples)} sparring rounds are`} needed; you have ${numberFormat.format(samples)}.`,
+        `Sparring insights need at least ${minSamples === 1 ? '1 round' : `${numberFormat.format(minSamples)} rounds`} in the period. You have ${numberFormat.format(samples)}.`,
       notEnoughFights: (minSamples: number, samples: number) =>
-        `At least ${minSamples === 1 ? '1 competition fight is' : `${numberFormat.format(minSamples)} competition fights are`} needed; you have ${numberFormat.format(samples)}.`,
+        `Competition insights need at least ${minSamples === 1 ? '1 fight' : `${numberFormat.format(minSamples)} fights`} in the period. You have ${numberFormat.format(samples)}. Add fights or choose a longer period.`,
     },
   },
 }

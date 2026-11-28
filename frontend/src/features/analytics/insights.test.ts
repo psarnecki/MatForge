@@ -36,11 +36,11 @@ describe('insightSentence', () => {
   test('dominant finisher category names the side', () => {
     assert.equal(
       insightSentence(finish('DominantFinisherCategory', choke), 'training', 90),
-      'Choke is your main finishing category: 63.1% of your sparring finishes (65 finishes).',
+      'Choke is your main finishing category, with 63.1% of your sparring finishes (65 finishes).',
     )
     assert.equal(
       insightSentence(finish('DominantFinisherCategory', { ...choke, count: 1, share: 0.5 }), 'competition', 90),
-      'Choke is your main finishing category: 50.0% of your competition finishes (1 finish).',
+      'Choke is your main finishing category, with 50.0% of your competition finishes (1 finish).',
     )
   })
 
@@ -58,22 +58,22 @@ describe('insightSentence', () => {
   test('recurring loss category names the side', () => {
     assert.equal(
       insightSentence(finish('RecurringLossCategory', { ...legLock, count: 25, share: 0.5682 }), 'training', 90),
-      'Leg Lock is the category you lose to most: 56.8% of the finishes against you in sparring (25 finishes).',
+      'Leg Lock is the category you lose to most, with 56.8% of the finishes against you in sparring (25 finishes).',
     )
     assert.equal(
       insightSentence(finish('RecurringLossCategory', legLock), 'competition', 90),
-      'Leg Lock is the category you lose to most: 100.0% of the finishes against you in competition (3 finishes).',
+      'Leg Lock is the category you lose to most, with 100% of the finishes against you in competition (3 finishes).',
     )
   })
 
   test('position rules run on sparring only', () => {
     assert.equal(
       insightSentence(finish('StrongPosition', { id: 15, name: 'Back Control', count: 52, share: 0.6341 }), 'training', 90),
-      'Back Control is your strongest position: 63.4% of your sparring finishes with a recorded position (52 finishes).',
+      'Back Control is your strongest position, with 63.4% of your sparring finishes that have a recorded position (52 finishes).',
     )
     assert.equal(
       insightSentence(finish('VulnerablePosition', { id: 19, name: 'Saddle / Cross Ashi', count: 21, share: 0.6774 }), 'training', 90),
-      '67.7% of the finishes against you in sparring with a recorded position come from Saddle / Cross Ashi (21 finishes).',
+      '67.7% of the finishes against you in sparring that have a recorded position come from Saddle / Cross Ashi (21 finishes).',
     )
   })
 
@@ -120,11 +120,14 @@ const side = (status: 'Ok' | 'InsufficientData', samples: number, minSamples: nu
 
 describe('groupInsights', () => {
   test('both sides with too few samples give only the missing lines', () => {
-    const groups = groupInsights({ training: side('InsufficientData', 6, 10), competition: side('InsufficientData', 0, 5), comparison: [] }, 30)
+    const groups = groupInsights({ training: side('InsufficientData', 6, 10), competition: side('InsufficientData', 3, 5), comparison: [] }, 30)
     assert.deepEqual(groups, {
       missing: [
-        { side: 'training', text: 'At least 10 sparring rounds are needed; you have 6.' },
-        { side: 'competition', text: 'At least 5 competition fights are needed; you have 0.' },
+        { side: 'training', text: 'Sparring insights need at least 10 rounds in the period. You have 6.' },
+        {
+          side: 'competition',
+          text: 'Competition insights need at least 5 fights in the period. You have 3. Add fights or choose a longer period.',
+        },
       ],
       anyOk: false,
       strengths: [],
@@ -138,7 +141,10 @@ describe('groupInsights', () => {
     const groups = groupInsights({ training: side('InsufficientData', 0, 1), competition: side('InsufficientData', 0, 1), comparison: [] }, 30)
     assert.deepEqual(
       groups.missing.map((line) => line.text),
-      ['At least 1 sparring round is needed; you have 0.', 'At least 1 competition fight is needed; you have 0.'],
+      [
+        'Sparring insights need at least 1 round in the period. You have 0.',
+        'Competition insights need at least 1 fight in the period. You have 0. Add fights or choose a longer period.',
+      ],
     )
   })
 

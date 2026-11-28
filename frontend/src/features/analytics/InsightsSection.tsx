@@ -29,11 +29,13 @@ export function InsightsSection({ insights, error, days }: InsightsSectionProps)
           <ul className="analytics-insights-missing">
             {groups.missing.map((line) => (
               <li key={line.side}>
-                {line.text}{' '}
-                {line.side === 'training' ? (
-                  <Link to="/training/new">{texts.dashboard.logTraining}</Link>
-                ) : (
-                  <Link to="/competitions/new">{texts.competitions.addCompetition}</Link>
+                {line.text}
+                {/* The competition line already says what to do */}
+                {line.side === 'training' && (
+                  <>
+                    {' '}
+                    <Link to="/training/new">{texts.dashboard.logTraining}</Link>
+                  </>
                 )}
               </li>
             ))}
