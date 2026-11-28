@@ -134,6 +134,36 @@
   color: var(--surface);
 }
 
+/* Place with a medal square for places 1-3 */
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.place-none {
+  color: var(--text-muted);
+}
+
+.medal {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+
+.medal-1 {
+  fill: var(--gold);
+}
+
+.medal-2 {
+  fill: var(--silver);
+}
+
+.medal-3 {
+  fill: var(--bronze);
+}
+
 /* Dialog */
 .dialog {
   width: min(480px, calc(100% - 32px));

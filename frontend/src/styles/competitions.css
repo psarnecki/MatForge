@@ -38,31 +38,6 @@
   white-space: nowrap;
 }
 
-.competitions-place {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.competitions-medal {
-  display: block;
-  flex: none;
-  width: 8px;
-  height: 8px;
-}
-
-.competitions-medal-1 {
-  fill: var(--gold);
-}
-
-.competitions-medal-2 {
-  fill: var(--silver);
-}
-
-.competitions-medal-3 {
-  fill: var(--bronze);
-}
-
 /* Table on larger screens */
 .competitions-table {
   width: 100%;
