@@ -51,7 +51,7 @@ CQRS, MediatR, generic repository / unit-of-work, AutoMapper, generic base contr
 |---|---|---|
 | Unit | xUnit, FluentAssertions, Moq (only where a fake is needed) | Calculators, insight rules, goal progress, validators, source detection. **Golden tests GT-01..GT-06** from `03-analytics.md` exist as named tests. |
 | Integration | xUnit, `WebApplicationFactory`, **Testcontainers (SQL Server)** | The SQL Server container fixture is set up in **T02**, `WebApplicationFactory` and the logged-in-user helper in **T03**; each task adds the integration tests of its own endpoints (CRUD, validation, isolation), and **T20** closes the gaps. Covers: auth flow, CRUD per resource, validation errors (400), not found (404), conflicts (409), **isolation** (user B cannot see or change user A's data, for every resource), account deletion. One shared container per test run. |
-| Frontend | Node's built-in test runner (`npm test`, no package, D-48) | Pure functions without React or Vite: period mapping and chart data shaping. Screens are checked manually via the design review loop. |
+| Frontend | Node's built-in test runner (`npm test`, no package, D-48) | Pure functions without React or Vite: period mapping, chart and competition data shaping, percentage formatting, and the insight sentences (every rule code) with their grouping. Screens are checked manually via the design review loop. |
 
 Rules: a bug fix starts with a failing test. Tests name behavior (`Returns_404_when_session_belongs_to_another_user`). No mocks unless a real object is impractical; calculators receive a fixed `today` in tests.
 
