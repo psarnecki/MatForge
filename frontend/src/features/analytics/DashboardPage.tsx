@@ -6,11 +6,12 @@ import { texts } from '../../texts'
 import { CompetitionsSection } from './CompetitionsSection'
 import { DashboardFilter } from './DashboardFilter'
 import { DashboardSkeleton } from './DashboardSkeleton'
+import { InsightsSection } from './InsightsSection'
 import { OverviewSection } from './OverviewSection'
 import { PeriodSelector } from './PeriodSelector'
 import { dashboardSearchParams, readDashboardQuery, type DashboardQuery, type DashboardTab } from './periods'
 import { SparringSection } from './SparringSection'
-import { useCompetitionAnalytics, useOverview, useSparring } from './useAnalytics'
+import { useCompetitionAnalytics, useInsights, useOverview, useSparring } from './useAnalytics'
 
 export function DashboardPage() {
   // Period, filter and tab live in the URL, so a refresh or a shared link keeps the view
@@ -21,6 +22,7 @@ export function DashboardPage() {
   const overview = useOverview(query)
   const sparring = useSparring(query)
   const competitions = useCompetitionAnalytics(query)
+  const insights = useInsights(query)
 
   // Replacing the history entry keeps Back for leaving the page
   function show(next: DashboardQuery) {
@@ -36,6 +38,7 @@ export function DashboardPage() {
     { value: 'overview', label: texts.dashboard.overview },
     { value: 'sparring', label: texts.dashboard.sparring },
     { value: 'competitions', label: texts.dashboard.competitions },
+    { value: 'insights', label: texts.dashboard.insightsTitle },
   ]
   // Phone shows one section at a time, larger screens show all of them
   const tabClass = (tab: DashboardTab) => (query.tab === tab ? undefined : 'analytics-tab-hidden')
@@ -99,6 +102,9 @@ export function DashboardPage() {
               days={overview.data.period.days}
               filtered={query.disciplineId !== null}
             />
+          </div>
+          <div className={tabClass('insights')}>
+            <InsightsSection insights={insights.data} error={insights.error} days={overview.data.period.days} />
           </div>
         </>
       )}
