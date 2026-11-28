@@ -75,8 +75,9 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 ## Phase 5: Dashboard and goals
 
-**T14 Dashboard: overview and sparring** [04 §4.2] (MUST)
+**T14 Dashboard: overview and sparring** [04 §4.2] (MUST, done)
 - Period selector with URL state, overview charts, record strip, trend line, finish lists, filters.
+- Also done here (D-48): frontend unit tests with Node's built-in test runner (`npm test`), URL keys, CSS bar rows, top 5 finish lists, finish columns aligned with CSS subgrid, comparison hidden for All time, 48 px record numerals on phone, accepted Vite chunk-size warning.
 - Accept: matches the visual direction; works at 390 px; loading skeletons; empty state.
 
 **T15 Dashboard: competitions and insights** [04 §4.2] (MUST)

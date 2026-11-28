@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
 import { Placeholder } from './components/Placeholder'
 import { ToastProvider } from './components/ToastProvider'
+import { DashboardPage } from './features/analytics/DashboardPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { RequireAuth } from './features/auth/RequireAuth'
@@ -21,7 +22,7 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<AppShell />}>
-              <Route index element={<Placeholder title={texts.nav.dashboard} />} />
+              <Route index element={<DashboardPage />} />
               <Route path="training" element={<TrainingPage />} />
               <Route path="training/new" element={<SessionFormPage />} />
               <Route path="training/:id" element={<SessionFormPage />} />

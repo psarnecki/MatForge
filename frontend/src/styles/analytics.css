@@ -1,0 +1,461 @@
+/* Title on the left, filter and period on the right, wrapping under the title when there is no room */
+.analytics-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 8px;
+}
+
+.analytics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.analytics-filter {
+  display: flex;
+  gap: 12px;
+}
+
+.analytics-filter .field {
+  width: 180px;
+}
+
+/* No label above the period, so it lines up with the selects */
+.analytics-period {
+  margin-top: 24px;
+}
+
+.analytics-period .segments button {
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.analytics-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.analytics-custom .field {
+  width: 180px;
+}
+
+/* Aligns with the inputs below their labels */
+.analytics-custom .button {
+  margin-top: 24px;
+}
+
+.analytics-error {
+  margin-top: 24px;
+  color: var(--brand-text);
+}
+
+.analytics-empty {
+  margin-top: 32px;
+}
+
+.analytics-empty .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  text-decoration: none;
+}
+
+.analytics-section {
+  margin-top: 32px;
+}
+
+.analytics-section h2 {
+  margin-bottom: 16px;
+}
+
+.analytics-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.analytics-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-stat-value {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-stat-label {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.analytics-stat-note {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-skeleton {
+  background: var(--line);
+}
+
+.analytics-skeleton-heading {
+  width: 160px;
+  height: 31px;
+  margin-bottom: 16px;
+}
+
+.analytics-skeleton-stat {
+  height: 64px;
+}
+
+.analytics-skeleton-chart {
+  height: 200px;
+  margin-top: 56px;
+}
+
+.analytics-subheading {
+  margin: 32px 0 12px;
+}
+
+.analytics-tooltip {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-tooltip-title {
+  font-weight: 600;
+}
+
+.analytics-note {
+  margin-top: 32px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 48px;
+  margin-top: 8px;
+}
+
+.analytics-bar-list h3 {
+  margin-bottom: 8px;
+}
+
+.analytics-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics-bar-row {
+  display: grid;
+  grid-template-areas: 'name bar count share';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px 56px;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.analytics-bar-name {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.analytics-bar-track {
+  grid-area: bar;
+  height: 8px;
+  background: var(--line);
+}
+
+.analytics-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+
+.analytics-bars-win .analytics-bar-fill {
+  background: var(--win);
+}
+
+.analytics-bars-loss .analytics-bar-fill {
+  background: var(--loss);
+}
+
+.analytics-bar-count,
+.analytics-bar-share {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-bar-count {
+  grid-area: count;
+  font-weight: 600;
+}
+
+.analytics-bar-share {
+  grid-area: share;
+  color: var(--text-muted);
+}
+
+/* Sections switch with tabs on phone only */
+.analytics-tabs {
+  display: none;
+}
+
+.analytics-skeleton-record {
+  height: 360px;
+}
+
+/* The record strip is the one hero element of the dashboard */
+.analytics-record {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.analytics-record-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 56px;
+}
+
+.analytics-record-number b {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-record-number span,
+.analytics-record-meta span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-record-losses b {
+  color: var(--brand);
+}
+
+.analytics-record-draws b {
+  color: var(--draw);
+}
+
+.analytics-record-meta {
+  margin-left: auto;
+  text-align: right;
+}
+
+.analytics-record-meta b {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Surface-colored gaps separate the parts */
+.analytics-record-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-top: 24px;
+}
+
+.analytics-record-win {
+  background: var(--win);
+}
+
+.analytics-record-loss {
+  background: var(--loss);
+}
+
+.analytics-record-draw {
+  background: var(--draw);
+}
+
+.analytics-record + .analytics-columns {
+  margin-top: 32px;
+}
+
+/* Both columns share four rows (heading, technique, category, position), so matching blocks start at the same height */
+.analytics-finish-grid {
+  grid-template-rows: repeat(4, auto);
+  row-gap: 24px;
+}
+
+.analytics-finishes {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+
+.analytics-finishes h3 {
+  margin-bottom: 4px;
+}
+
+.analytics-bar-list h4 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.analytics-bar-note {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-finishes .analytics-note {
+  margin-top: 0;
+}
+
+@media (max-width: 767px) {
+  .analytics-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One column under the other, so the rows no longer need to match */
+  .analytics-finish-grid {
+    grid-template-rows: none;
+  }
+
+  .analytics-finishes {
+    grid-row: auto;
+    grid-template-rows: none;
+    row-gap: 24px;
+  }
+
+  .analytics-finishes + .analytics-finishes {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 575px) {
+  .analytics-controls,
+  .analytics-period {
+    width: 100%;
+  }
+
+  .analytics-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .analytics-filter .field,
+  .analytics-custom .field {
+    width: auto;
+  }
+
+  .analytics-period {
+    margin-top: 0;
+  }
+
+  /* Six periods in two rows of three */
+  .analytics-period .segments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .analytics-period .segments button {
+    padding: 0 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .analytics-period .segments button:nth-child(3n) {
+    border-right: 0;
+  }
+
+  .analytics-period .segments button:nth-child(n + 4) {
+    border-bottom: 0;
+  }
+
+  .analytics-custom {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-custom .button {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .analytics-empty .button {
+    width: 100%;
+  }
+
+  .analytics-totals {
+    gap: 12px;
+  }
+
+  .analytics-stat-value {
+    font-size: 28px;
+  }
+
+  /* Name and numbers on one line, the bar under them */
+  .analytics-bar-row {
+    grid-template-areas:
+      'name count share'
+      'bar bar bar';
+    grid-template-columns: minmax(0, 1fr) 48px 56px;
+  }
+
+  .analytics-tabs {
+    display: block;
+    margin-top: 24px;
+  }
+
+  .analytics-tab-hidden {
+    display: none;
+  }
+
+  .analytics-record {
+    padding: 16px;
+  }
+
+  /* Four-digit records fit next to each other at 360 px */
+  .analytics-record-numbers {
+    gap: 16px 24px;
+  }
+
+  .analytics-record-number b {
+    font-size: 48px;
+  }
+
+  .analytics-record-meta {
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+}
