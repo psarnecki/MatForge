@@ -52,7 +52,9 @@ public static class DemoDataGenerator
         };
 
         // Goals use no random numbers, so the history above stays the same
-        var monthStart = new DateOnly(endDate.Year, endDate.Month, 1);
+        // The round goal covers five whole weeks with the end week in the middle, so its progress does not depend on the day of the month
+        var roundsStart = endWeekMonday.AddDays(-21);
+        var roundsEnd = endWeekMonday.AddDays(13);
         List<Goal> goals =
         [
             new()
@@ -62,12 +64,22 @@ public static class DemoDataGenerator
             },
             new()
             {
-                Type = GoalType.SparringRoundCount,
-                Title = $"100 sparring rounds in {monthStart.ToString("MMMM", CultureInfo.InvariantCulture)}",
-                StartDate = monthStart, EndDate = monthStart.AddMonths(1).AddDays(-1), TargetValue = 100
+                Type = GoalType.SparringRoundCount, Title = RoundGoalTitle(RoundTarget, roundsStart, roundsEnd),
+                StartDate = roundsStart, EndDate = roundsEnd, TargetValue = RoundTarget
             }
         ];
 
         return new DemoData(clubs, [belt], sessions, competitions, goals);
+    }
+
+    private const int RoundTarget = 100;
+
+    // "100 sparring rounds in November" or "100 sparring rounds, Nov-Dec"
+    public static string RoundGoalTitle(int target, DateOnly start, DateOnly end)
+    {
+        var culture = CultureInfo.InvariantCulture;
+        return start.Month == end.Month
+            ? $"{target} sparring rounds in {start.ToString("MMMM", culture)}"
+            : $"{target} sparring rounds, {start.ToString("MMM", culture)}-{end.ToString("MMM", culture)}";
     }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using FluentAssertions;
@@ -152,7 +153,7 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Demo_goals_prepare_for_the_upcoming_competition_and_count_rounds_in_the_end_month()
+    public async Task Demo_goals_prepare_for_the_upcoming_competition_and_count_rounds_in_five_weeks_around_the_end_week()
     {
         await using var db = fixture.CreateDbContext();
         var dictionary = await DemoDictionary.LoadAsync(db);
@@ -170,10 +171,20 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             },
             new
             {
-                Type = GoalType.SparringRoundCount, Title = "100 sparring rounds in November",
-                StartDate = (DateOnly?)new DateOnly(2026, 11, 1), EndDate = (DateOnly?)new DateOnly(2026, 11, 30), TargetValue = (int?)100
+                Type = GoalType.SparringRoundCount, Title = "100 sparring rounds, Nov-Dec",
+                StartDate = (DateOnly?)new DateOnly(2026, 11, 2), EndDate = (DateOnly?)new DateOnly(2026, 12, 6), TargetValue = (int?)100
             }
         }, options => options.WithStrictOrdering().ExcludingMissingMembers());
+    }
+
+    [Theory]
+    [InlineData("2026-11-02", "2026-11-29", "100 sparring rounds in November")]
+    [InlineData("2026-11-02", "2026-12-06", "100 sparring rounds, Nov-Dec")]
+    [InlineData("2026-12-14", "2027-01-17", "100 sparring rounds, Dec-Jan")]
+    public void Round_goal_title_names_one_month_or_both(string start, string end, string title)
+    {
+        DemoDataGenerator.RoundGoalTitle(100, DateOnly.Parse(start, CultureInfo.InvariantCulture), DateOnly.Parse(end, CultureInfo.InvariantCulture))
+            .Should().Be(title);
     }
 
     // Tests the 90-day window ending on each of the last 7 days to cover every weekday
