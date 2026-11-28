@@ -219,6 +219,119 @@
   color: var(--text-muted);
 }
 
+/* Sections switch with tabs on phone only */
+.analytics-tabs {
+  display: none;
+}
+
+.analytics-skeleton-record {
+  height: 360px;
+}
+
+/* The record strip is the one hero element of the dashboard */
+.analytics-record {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.analytics-record-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 56px;
+}
+
+.analytics-record-number b {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-record-number span,
+.analytics-record-meta span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-record-losses b {
+  color: var(--brand);
+}
+
+.analytics-record-draws b {
+  color: var(--draw);
+}
+
+.analytics-record-meta {
+  margin-left: auto;
+  text-align: right;
+}
+
+.analytics-record-meta b {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Surface-colored gaps separate the parts */
+.analytics-record-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-top: 24px;
+}
+
+.analytics-record-win {
+  background: var(--win);
+}
+
+.analytics-record-loss {
+  background: var(--loss);
+}
+
+.analytics-record-draw {
+  background: var(--draw);
+}
+
+.analytics-record + .analytics-columns {
+  margin-top: 32px;
+}
+
+.analytics-finishes h3 {
+  margin-bottom: 4px;
+}
+
+.analytics-finishes .analytics-bar-list {
+  margin-top: 24px;
+}
+
+.analytics-bar-list h4 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.analytics-bar-note {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.analytics-finishes .analytics-note {
+  margin-top: 8px;
+}
+
 @media (max-width: 767px) {
   .analytics-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -293,5 +406,33 @@
       'name count share'
       'bar bar bar';
     grid-template-columns: minmax(0, 1fr) 48px 56px;
+  }
+
+  .analytics-tabs {
+    display: block;
+    margin-top: 24px;
+  }
+
+  .analytics-tab-hidden {
+    display: none;
+  }
+
+  .analytics-record {
+    padding: 16px;
+  }
+
+  /* Four-digit records fit next to each other at 360 px */
+  .analytics-record-numbers {
+    gap: 16px 24px;
+  }
+
+  .analytics-record-number b {
+    font-size: 48px;
+  }
+
+  .analytics-record-meta {
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
   }
 }
