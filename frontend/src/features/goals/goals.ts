@@ -82,6 +82,47 @@ export function toGoalRequest(values: GoalValues): GoalRequest {
   }
 }
 
+// Fields whose server errors are shown under their inputs
+const fieldKeys = [
+  'type', 'title', 'description', 'startDate', 'endDate', 'targetValue', 'competitionId', 'manualProgressPercent',
+] as const
+export type GoalFieldKey = (typeof fieldKeys)[number]
+export type GoalFieldErrors = Partial<Record<GoalFieldKey, string>>
+
+// Maps server validation errors to the fields, anything else becomes one message above the buttons
+export function readGoalErrors(serverErrors: Record<string, string[]>, request: GoalRequest) {
+  const fields: GoalFieldErrors = {}
+  let form: string | null = null
+  for (const [rawKey, messages] of Object.entries(serverErrors)) {
+    // A value the JSON reader cannot convert comes back as "$.field"
+    const key = rawKey.replace(/^\$\./, '')
+    if (key === 'request') {
+      continue
+    }
+    if (key === 'title' && request.title === '') {
+      fields.title = texts.goals.titleRequired
+    } else if (key === 'targetValue' && request.targetValue !== null) {
+      fields.targetValue = texts.goals.targetInvalid
+    } else if ((fieldKeys as readonly string[]).includes(key)) {
+      fields[key as GoalFieldKey] = messages[0]
+    } else {
+      form = texts.errors.unexpected
+    }
+  }
+  if (form === null && Object.keys(fields).length === 0) {
+    form = texts.errors.unexpected
+  }
+  return { fields, form }
+}
+
+// Competitions in the server's order (newest first) with the date in the label
+export function competitionOptions(competitions: CompetitionSummaryDto[]): { value: string; label: string }[] {
+  return competitions.map((competition) => ({
+    value: String(competition.id),
+    label: texts.goals.competitionOption(competition.name, parseIsoDate(competition.date)!),
+  }))
+}
+
 // "12 / 20", "40%", or the days to the competition for a prep goal without a target
 export function goalValueText(goal: GoalDto): string {
   if (goal.type === 'Manual') {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { CompetitionSummaryDto, GoalDto } from '../../types.ts'
 import {
+  competitionOptions,
   goalBadge,
   goalBarWidth,
   goalFields,
@@ -9,6 +10,7 @@ import {
   goalSubtitle,
   goalValueText,
   newGoalValues,
+  readGoalErrors,
   toGoalRequest,
   toGoalValues,
 } from './goals.ts'
@@ -275,5 +277,57 @@ describe('goalSubtitle', () => {
       goalSubtitle(manual({ startDate: '2026-11-02', endDate: '2026-12-31' }), undefined, today),
       'Manual goal, 2 Nov-31 Dec',
     )
+  })
+})
+
+describe('readGoalErrors', () => {
+  const request = toGoalRequest({ ...newGoalValues(), title: 'Goal', targetValue: '0' })
+
+  test('puts server messages under their fields', () => {
+    const errors = readGoalErrors(
+      { startDate: ['Choose a start date.'], competitionId: ['Choose one of your competitions.'] },
+      request,
+    )
+    assert.deepEqual(errors, {
+      fields: { startDate: 'Choose a start date.', competitionId: 'Choose one of your competitions.' },
+      form: null,
+    })
+  })
+
+  test('uses its own text for a blank title and a target out of range', () => {
+    const errors = readGoalErrors(
+      { title: ['The Title field is required.'], targetValue: ['The field TargetValue must be between 1 and 10000.'] },
+      { ...request, title: '' },
+    )
+    assert.deepEqual(errors.fields, { title: 'Enter a title.', targetValue: 'Enter a target from 1 to 10,000.' })
+  })
+
+  test('keeps the server text for a missing target', () => {
+    const errors = readGoalErrors({ targetValue: ['Enter a target.'] }, { ...request, targetValue: null })
+    assert.deepEqual(errors.fields, { targetValue: 'Enter a target.' })
+  })
+
+  test('maps a value the JSON reader rejected to its field and skips the request entry', () => {
+    const errors = readGoalErrors(
+      { request: ['The request field is required.'], '$.targetValue': ['The JSON value could not be converted.'] },
+      { ...request, targetValue: 99999999999 },
+    )
+    assert.deepEqual(errors, { fields: { targetValue: 'Enter a target from 1 to 10,000.' }, form: null })
+  })
+
+  test('turns an unknown key into one general message', () => {
+    assert.deepEqual(readGoalErrors({ isArchived: ['Bad value.'] }, request), {
+      fields: {},
+      form: 'Something went wrong. Try again.',
+    })
+  })
+})
+
+describe('competitionOptions', () => {
+  test('keeps the order and adds the date with the year', () => {
+    assert.deepEqual(competitionOptions([competition, { ...competition, id: 3, name: 'Warsaw Open', date: '2026-09-12' }]), [
+      { value: '7', label: 'Poznań No-Gi Open, 26 Dec 2026' },
+      { value: '3', label: 'Warsaw Open, 12 Sep 2026' },
+    ])
   })
 })
