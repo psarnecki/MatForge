@@ -297,6 +297,11 @@ export const texts = {
   goals: {
     title: 'Goals',
     newGoal: 'New goal',
+    empty: 'No active goals. Add a goal to track your training, your sparring rounds or your preparation for a competition.',
+    showArchived: 'Show archived goals',
+    hideArchived: 'Hide archived goals',
+    archivedTitle: 'Archived goals',
+    noArchived: 'No archived goals.',
     types: {
       TrainingCount: 'Training count',
       SparringRoundCount: 'Sparring rounds',
