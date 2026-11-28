@@ -130,6 +130,17 @@ describe('readDashboardQuery', () => {
     assert.deepEqual(read('discipline=1&format=x'), { ...defaultQuery, disciplineId: 1 })
     assert.deepEqual(read('tab=goals'), defaultQuery)
   })
+
+  test('reads the competitions tab', () => {
+    assert.deepEqual(read('period=all-time&tab=competitions'), {
+      ...defaultQuery,
+      period: 'all-time',
+      from: null,
+      to: null,
+      tab: 'competitions',
+    })
+    assert.equal(dashboardSearchParams(read('period=all-time&tab=competitions')).toString(), 'period=all-time&tab=competitions')
+  })
 })
 
 describe('dashboardSearchParams', () => {
