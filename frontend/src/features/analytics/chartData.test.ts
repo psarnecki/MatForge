@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import type { WeekDto } from '../../types.ts'
-import { toBarRows, weekTickLabel, weeklyAxis } from './chartData.ts'
+import { texts } from '../../texts.ts'
+import type { RoundTotalsDto, TrendBucket, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
+import { dateTickLabel, recordSegments, toBarRows, trendAxis, trendChartData, weeklyAxis } from './chartData.ts'
 
 // Consecutive Monday weeks starting at the given Monday
 function weeks(firstMonday: string, count: number): WeekDto[] {
@@ -36,11 +37,11 @@ describe('weeklyAxis', () => {
   })
 })
 
-describe('weekTickLabel', () => {
+describe('dateTickLabel', () => {
   test('formats by mode', () => {
-    assert.equal(weekTickLabel('2026-11-02', 'day'), '2 Nov')
-    assert.equal(weekTickLabel('2026-11-02', 'month'), 'Nov 2026')
-    assert.equal(weekTickLabel('2026-01-05', 'year'), '2026')
+    assert.equal(dateTickLabel('2026-11-02', 'day'), '2 Nov')
+    assert.equal(dateTickLabel('2026-11-02', 'month'), 'Nov 2026')
+    assert.equal(dateTickLabel('2026-01-05', 'year'), '2026')
   })
 })
 
@@ -68,5 +69,85 @@ describe('toBarRows', () => {
 
   test('an empty list stays empty', () => {
     assert.deepEqual(toBarRows([]), [])
+  })
+})
+
+function point(start: string, rounds: number, wins: number, winRate: number | null): TrendPointDto {
+  return { start, rounds, wins, losses: rounds - wins, draws: 0, winRate }
+}
+
+function trend(bucket: TrendBucket, points: TrendPointDto[]): TrendDto {
+  return { bucket, points, previous: { rounds: 0, winRate: null }, winRateDelta: null }
+}
+
+// First day of each month from the given month on
+function months(first: string, count: number): TrendPointDto[] {
+  const year = Number(first.slice(0, 4))
+  const month = Number(first.slice(5, 7)) - 1
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(Date.UTC(year, month + index, 1))
+    return point(date.toISOString().slice(0, 10), 0, 0, null)
+  })
+}
+
+describe('trendChartData', () => {
+  test('keeps a bucket without rounds as null, not zero', () => {
+    const data = trendChartData([
+      point('2026-11-02', 4, 2, 0.5),
+      point('2026-11-09', 0, 0, null),
+      point('2026-11-16', 3, 0, 0),
+    ])
+    assert.deepEqual(
+      data.map((item) => item.winRatePercent),
+      [50, null, 0],
+    )
+    assert.deepEqual(data[0], { start: '2026-11-02', rounds: 4, wins: 2, losses: 2, draws: 0, winRatePercent: 50 })
+  })
+})
+
+describe('trendAxis', () => {
+  test('weeks and up to 24 months leave the ticks to the chart', () => {
+    assert.deepEqual(trendAxis(trend('Week', [point('2026-11-02', 1, 1, 1)])), { mode: 'day', ticks: undefined })
+    assert.deepEqual(trendAxis(trend('Month', months('2025-12-01', 24))), { mode: 'month', ticks: undefined })
+  })
+
+  test('more months label each January once', () => {
+    assert.deepEqual(trendAxis(trend('Month', months('2021-12-01', 60))), {
+      mode: 'year',
+      ticks: ['2022-01-01', '2023-01-01', '2024-01-01', '2025-01-01', '2026-01-01'],
+    })
+  })
+})
+
+describe('recordSegments', () => {
+  const totals = (wins: number, losses: number, draws: number): RoundTotalsDto => ({
+    rounds: wins + losses + draws,
+    wins,
+    losses,
+    draws,
+    winRate: null,
+    balance: wins - losses,
+  })
+
+  test('splits the rounds into parts that add up to 100', () => {
+    const parts = recordSegments(totals(42, 27, 9))
+    assert.deepEqual(
+      parts.map((part) => part.result),
+      ['Win', 'Loss', 'Draw'],
+    )
+    assert.ok(Math.abs(parts.reduce((sum, part) => sum + part.percent, 0) - 100) < 1e-9)
+  })
+
+  test('leaves out empty parts', () => {
+    assert.deepEqual(recordSegments(totals(0, 0, 3)), [{ result: 'Draw', percent: 100 }])
+    assert.deepEqual(recordSegments(totals(0, 0, 0)), [])
+  })
+})
+
+describe('winRateChange', () => {
+  test('shows the change in points with its sign', () => {
+    assert.equal(texts.dashboard.winRateChange(0.2334, 90), '+23.3 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(-0.05, 30), '-5.0 points vs the previous 30 days')
+    assert.equal(texts.dashboard.winRateChange(-0.0004, 1817), '0.0 points vs the previous 1,817 days')
   })
 })

@@ -3,7 +3,7 @@ import { parseIsoDate } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { WeekDto } from '../../types'
 import { ChartTooltip } from './ChartTooltip'
-import { weekTickLabel, weeklyAxis } from './chartData'
+import { dateTickLabel, weeklyAxis } from './chartData'
 
 const axisTick = { fill: 'var(--text-muted)', fontSize: 12 }
 
@@ -17,7 +17,7 @@ export function WeeklyChart({ weekly }: { weekly: WeekDto[] }) {
           <XAxis
             dataKey="weekStart"
             ticks={axis.ticks}
-            tickFormatter={(start: string) => weekTickLabel(start, axis.mode)}
+            tickFormatter={(start: string) => dateTickLabel(start, axis.mode)}
             tick={axisTick}
             tickLine={false}
             axisLine={{ stroke: 'var(--line)' }}

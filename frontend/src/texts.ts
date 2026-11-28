@@ -312,6 +312,35 @@ export const texts = {
     byClub: 'By club',
     byCharacter: 'By character',
     otherClub: 'Other club',
+    sections: 'Sections',
+    sparring: 'Sparring',
+    wins: 'Wins',
+    losses: 'Losses',
+    draws: 'Draws',
+    winRateOver: (rounds: number) => `win rate over ${rounds === 1 ? '1 round' : `${numberFormat.format(rounds)} rounds`}`,
+    // Change in percentage points, compared with the previous period of the same length
+    winRateChange: (delta: number, days: number) => {
+      const points = Math.round(delta * 1000) / 10
+      const sign = points > 0 ? '+' : points < 0 ? '-' : ''
+      return `${sign}${Math.abs(points).toFixed(1)} points vs the previous ${numberFormat.format(days)} days`
+    },
+    noComparison: (days: number) => `Not enough rounds to compare with the previous ${numberFormat.format(days)} days.`,
+    winRateByWeek: 'Win rate by week',
+    winRateByMonth: 'Win rate by month',
+    monthOf: (date: Date) => `${monthNames[date.getMonth()]} ${date.getFullYear()}`,
+    winRatePercent: (share: number) => `${(share * 100).toFixed(1)}% win rate`,
+    noRoundsInBucket: 'No rounds',
+    finishesFor: 'Finishes for',
+    finishesAgainst: 'Finishes against',
+    finishCount: (count: number) => (count === 1 ? '1 finish' : `${numberFormat.format(count)} finishes`),
+    noFinishes: 'No finishes recorded in this period.',
+    byTechnique: 'By technique',
+    byCategory: 'By category',
+    byPosition: 'By position',
+    positionsRecorded: (recorded: number, total: number) =>
+      `${numberFormat.format(recorded)} of ${total === 1 ? '1 finish has' : `${numberFormat.format(total)} finishes have`} a position`,
+    noRounds: 'Log a session with sparring rounds to see your record for this period.',
+    noRoundsFiltered: 'No sparring rounds match this filter in this period.',
     fromRequired: 'Choose a start date.',
     toRequired: 'Choose an end date.',
     toBeforeFrom: 'End date can\'t be before the start date.',

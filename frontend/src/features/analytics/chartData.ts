@@ -1,6 +1,6 @@
 import { parseIsoDate } from '../../lib/dates.ts'
 import { texts } from '../../texts.ts'
-import type { WeekDto } from '../../types.ts'
+import type { RoundResult, RoundTotalsDto, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
 
 export type WeekTickMode = 'day' | 'month' | 'year'
 
@@ -37,8 +37,8 @@ export function weeklyAxis(weekly: WeekDto[]): WeeklyAxis {
   return { mode, ticks }
 }
 
-export function weekTickLabel(weekStart: string, mode: WeekTickMode): string {
-  const date = parseIsoDate(weekStart)!
+export function dateTickLabel(start: string, mode: WeekTickMode): string {
+  const date = parseIsoDate(start)!
   if (mode === 'day') {
     return texts.dashboard.dayMonth(date)
   }
@@ -52,4 +52,53 @@ export function toBarRows(items: CountItem[], limit?: number): BarRow[] {
     count: item.count,
     share: item.share,
   }))
+}
+
+export interface TrendChartPoint {
+  start: string
+  rounds: number
+  wins: number
+  losses: number
+  draws: number
+  // Kept null for a bucket without rounds, so the line has a gap instead of a drop to zero
+  winRatePercent: number | null
+}
+
+export interface RecordSegment {
+  result: RoundResult
+  percent: number
+}
+
+export function trendAxis(trend: TrendDto): WeeklyAxis {
+  if (trend.bucket === 'Week') {
+    return { mode: 'day', ticks: undefined }
+  }
+  if (trend.points.length <= 24) {
+    return { mode: 'month', ticks: undefined }
+  }
+  return { mode: 'year', ticks: trend.points.map((point) => point.start).filter((start) => start.slice(5, 7) === '01') }
+}
+
+export function trendChartData(points: TrendPointDto[]): TrendChartPoint[] {
+  return points.map((point) => ({
+    start: point.start,
+    rounds: point.rounds,
+    wins: point.wins,
+    losses: point.losses,
+    draws: point.draws,
+    winRatePercent: point.winRate === null ? null : point.winRate * 100,
+  }))
+}
+
+// Parts of the record bar, without empty ones to avoid double gaps
+export function recordSegments(totals: RoundTotalsDto): RecordSegment[] {
+  if (totals.rounds === 0) {
+    return []
+  }
+  const parts: RecordSegment[] = [
+    { result: 'Win', percent: (totals.wins / totals.rounds) * 100 },
+    { result: 'Loss', percent: (totals.losses / totals.rounds) * 100 },
+    { result: 'Draw', percent: (totals.draws / totals.rounds) * 100 },
+  ]
+  return parts.filter((part) => part.percent > 0)
 }
