@@ -308,3 +308,63 @@ export interface OverviewDto {
   avgSessionsPerWeek: number
   activeWeeksShare: number
 }
+
+export interface RoundTotalsDto {
+  rounds: number
+  wins: number
+  losses: number
+  draws: number
+  winRate: number | null
+  balance: number
+}
+
+export interface FinishGroupDto {
+  id: number
+  name: string
+  count: number
+  share: number
+}
+
+// Only finishes with a recorded position
+export interface PositionFinishesDto {
+  recorded: number
+  items: FinishGroupDto[]
+}
+
+export interface FinishesDto {
+  total: number
+  byTechnique: FinishGroupDto[]
+  byCategory: FinishGroupDto[]
+  byPosition: PositionFinishesDto
+}
+
+export type TrendBucket = 'Week' | 'Month'
+
+// Win rate is null for a bucket without rounds
+export interface TrendPointDto {
+  start: string
+  rounds: number
+  wins: number
+  losses: number
+  draws: number
+  winRate: number | null
+}
+
+export interface PreviousPeriodDto {
+  rounds: number
+  winRate: number | null
+}
+
+export interface TrendDto {
+  bucket: TrendBucket
+  points: TrendPointDto[]
+  previous: PreviousPeriodDto
+  winRateDelta: number | null
+}
+
+export interface SparringDto {
+  totals: RoundTotalsDto
+  finishesFor: FinishesDto
+  finishesAgainst: FinishesDto
+  trend: TrendDto
+}

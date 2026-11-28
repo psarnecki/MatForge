@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, errorMessage } from '../../api/apiFetch'
-import type { OverviewDto } from '../../types'
-import { overviewQuery, type DashboardQuery } from './periods'
+import type { OverviewDto, SparringDto } from '../../types'
+import { filterQuery, overviewQuery, type DashboardQuery } from './periods'
 
 // Results are stored with their path, so a response for an older period is never shown
 interface PathResult<T> {
@@ -37,4 +37,8 @@ function useAnalyticsData<T>(path: string) {
 
 export function useOverview(query: DashboardQuery) {
   return useAnalyticsData<OverviewDto>(`/analytics/overview${overviewQuery(query)}`)
+}
+
+export function useSparring(query: DashboardQuery) {
+  return useAnalyticsData<SparringDto>(`/analytics/sparring${filterQuery(query)}`)
 }
