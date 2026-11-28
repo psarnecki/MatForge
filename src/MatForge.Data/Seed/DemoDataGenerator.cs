@@ -1,8 +1,11 @@
+using System.Globalization;
 using MatForge.Data.Entities;
+using MatForge.Data.Enums;
 
 namespace MatForge.Data.Seed;
 
-public record DemoData(List<Club> Clubs, List<UserBelt> Belts, List<TrainingSession> Sessions, List<Competition> Competitions);
+public record DemoData(List<Club> Clubs, List<UserBelt> Belts, List<TrainingSession> Sessions, List<Competition> Competitions,
+    List<Goal> Goals);
 
 // Five years of a competitive grappler's training, aligned to the week of the end date
 public static class DemoDataGenerator
@@ -37,7 +40,8 @@ public static class DemoDataGenerator
 
         // The next competition is already planned, a few weeks after the end date
         var upcomingSaturday = endWeekMonday.AddDays(7 * DemoCompetitions.UpcomingWeeks + 5);
-        competitions.Add(competitionPlan.ForWeek(-DemoCompetitions.UpcomingWeeks, upcomingSaturday)!);
+        var upcoming = competitionPlan.ForWeek(-DemoCompetitions.UpcomingWeeks, upcomingSaturday)!;
+        competitions.Add(upcoming);
 
         // The whole last week is drawn first, so dropping the days after the end date moves nothing before it
         sessions.RemoveAll(s => s.Date > endDate);
@@ -47,6 +51,35 @@ public static class DemoDataGenerator
             DisciplineId = dictionary.Disciplines["bjj"], BeltId = dictionary.Belts[("bjj", "brown")], Degree = 0
         };
 
-        return new DemoData(clubs, [belt], sessions, competitions);
+        // Goals use no random numbers, so the history above stays the same
+        // The round goal covers five whole weeks with the end week in the middle, so its progress does not depend on the day of the month
+        var roundsStart = endWeekMonday.AddDays(-21);
+        var roundsEnd = endWeekMonday.AddDays(13);
+        List<Goal> goals =
+        [
+            new()
+            {
+                Type = GoalType.CompetitionPrep, Title = $"Prepare for {upcoming.Name}", Competition = upcoming,
+                StartDate = upcoming.Date.AddDays(-56), TargetValue = 50
+            },
+            new()
+            {
+                Type = GoalType.SparringRoundCount, Title = RoundGoalTitle(RoundTarget, roundsStart, roundsEnd),
+                StartDate = roundsStart, EndDate = roundsEnd, TargetValue = RoundTarget
+            }
+        ];
+
+        return new DemoData(clubs, [belt], sessions, competitions, goals);
+    }
+
+    private const int RoundTarget = 100;
+
+    // "100 sparring rounds in November" or "100 sparring rounds, Nov-Dec"
+    public static string RoundGoalTitle(int target, DateOnly start, DateOnly end)
+    {
+        var culture = CultureInfo.InvariantCulture;
+        return start.Month == end.Month
+            ? $"{target} sparring rounds in {start.ToString("MMMM", culture)}"
+            : $"{target} sparring rounds, {start.ToString("MMM", culture)}-{end.ToString("MMM", culture)}";
     }
 }

@@ -1,0 +1,252 @@
+/* Heading with action beside it on desktop and fixed bottom bar on mobile */
+.goals-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.goals-content {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+}
+
+.goals-error {
+  color: var(--brand-text);
+}
+
+.goals-muted {
+  color: var(--text-muted);
+}
+
+.goals-list {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+/* Stacked on mobile and tablet: info, bar, then value and badge on one line */
+.goals-row {
+  display: grid;
+  grid-template-areas:
+    'info info'
+    'progress progress'
+    'value badge';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.goals-info {
+  grid-area: info;
+}
+
+.goals-progress {
+  grid-area: progress;
+}
+
+.goals-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goals-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.goals-meter {
+  display: block;
+  height: 8px;
+  background: var(--line);
+}
+
+.goals-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+
+.goals-value {
+  grid-area: value;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goals-badge {
+  grid-area: badge;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Achieved goals in green, expired goals with a red badge and a muted bar and value, in progress goals keep the brand bar */
+.goals-row-achieved .goals-badge {
+  border-color: var(--win);
+  color: var(--win);
+}
+
+.goals-row-achieved .goals-meter-fill {
+  background: var(--win);
+}
+
+.goals-row-expired .goals-badge {
+  border-color: var(--loss);
+  color: var(--loss);
+}
+
+.goals-row-expired .goals-meter-fill {
+  background: var(--text-muted);
+}
+
+.goals-row-expired .goals-value {
+  color: var(--text-muted);
+}
+
+.goals-toggle {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.goals-archived {
+  margin-top: 24px;
+}
+
+.goals-archived h2 {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+/* The title opens the goal in the edit dialog */
+.goals-title-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.goals-title-button:hover {
+  text-decoration: underline;
+}
+
+.goals-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.goals-form p {
+  margin: 0;
+}
+
+.goals-field .field-hint {
+  margin-top: 4px;
+}
+
+.goals-slider {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--brand);
+}
+
+.goals-form output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.goals-description {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+  resize: vertical;
+}
+
+.goals-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* One row per goal from 768 px, as in the mockup */
+@media (min-width: 768px) {
+  .goals-row {
+    grid-template-areas: 'info progress value badge';
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 300px) 110px 130px;
+    gap: 24px;
+    padding: 20px 0;
+  }
+
+  .goals-value {
+    text-align: right;
+  }
+}
+
+/* Wider dialog for the goal form, the bottom sheet stays full width on mobile */
+@media (min-width: 576px) {
+  .goals-dialog {
+    width: min(560px, calc(100% - 32px));
+  }
+}
+
+@media (max-width: 575px) {
+  /* Keeps the end of the page visible above the bar */
+  .goals-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 80px;
+  }
+
+  .goals-actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .goals-actions .button {
+    width: 100%;
+  }
+
+  .goals-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .goals-dialog-actions .button {
+    width: 100%;
+  }
+}

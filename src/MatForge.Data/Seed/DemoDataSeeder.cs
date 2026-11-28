@@ -30,7 +30,8 @@ public class DemoDataSeeder(AppDbContext db, UserManager<AppUser> userManager)
         }
 
         var now = DateTime.UtcNow;
-        var rows = data.Clubs.Concat<UserOwnedEntity>(data.Belts).Concat(data.Sessions).Concat(data.Competitions).ToList();
+        var rows = data.Clubs.Concat<UserOwnedEntity>(data.Belts).Concat(data.Sessions).Concat(data.Competitions)
+            .Concat(data.Goals).ToList();
         foreach (var row in rows)
         {
             row.UserId = user.Id;

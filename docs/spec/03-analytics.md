@@ -224,6 +224,8 @@ Fights: 9 over 3 competitions; 5 wins (3 by Submission with technique, 1 Points,
 
 `state`: `Achieved` if `progress ≥ 1` (for `CompetitionPrep` without target: when `today > competition.Date`); otherwise `Expired` if the end date exists and `today > end date`; otherwise `InProgress`.
 
+`progress` is a share rounded to 4 decimals (section 2). Achieved is checked first, so a goal reached on time stays achieved after its end date. A prep goal whose start date is after its competition's date (the competition was moved later) counts 0.
+
 Golden cases (GT-05): `TrainingCount`, target 20, 2026-10-01..2026-10-31, 12 sessions:
 - today 2026-10-14 → `currentValue` 12, `progress` 0.6, `InProgress`, `daysRemaining` 17;
 - today 2026-11-01 → `Expired`, `daysRemaining` 0;

@@ -154,6 +154,8 @@ Request (flat, nullable fields by `kind`; rules in `01-domain-model.md` 4.4; rou
 
 Response adds computed fields: `currentValue` (int|null), `progress` (0..1|null), `state` (`InProgress`, `Achieved`, `Expired`), `daysRemaining` (int|null). Formulas: `03-analytics.md` section 8.
 
+`POST` and `PUT` take one `GoalRequest` (all goal fields including `isArchived`); the fields required per type are in `01-domain-model.md` 4.8, and a field the type does not use returns `400` on that field (D-50). A competition of another user returns `400` on `competitionId` with the same message as an unknown one. The list is ordered `InProgress`, then `Achieved`, then `Expired`; in progress goals by the nearest end date first, achieved and expired goals by the most recent end date first (the competition's date for `CompetitionPrep`), goals without an end date last in each group, then by id.
+
 ## 8. Materials
 
 | Method | Path | Notes |
