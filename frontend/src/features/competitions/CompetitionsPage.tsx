@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { apiFetch, errorMessage } from '../../api/apiFetch'
 import { useLookups } from '../../api/useLookups'
+import { PlaceText } from '../../components/PlaceText'
 import { parseIsoDate } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { CompetitionSummaryDto, LookupsDto } from '../../types'
-import { PlaceText } from './PlaceText'
 
 // Whole history, newest first (sorted by the server)
 export function CompetitionsPage() {

@@ -1,4 +1,4 @@
-import { texts } from '../../texts'
+import { texts } from '../texts'
 import { MedalSquare } from './MedalSquare'
 
 interface PlaceTextProps {
@@ -8,14 +8,14 @@ interface PlaceTextProps {
 // Top three places as medals, remaining places as ordinals
 export function PlaceText({ place }: PlaceTextProps) {
   if (place === null) {
-    return <span className="competitions-muted">{texts.competitions.noPlace}</span>
+    return <span className="place-none">{texts.competitions.noPlace}</span>
   }
   const medal = texts.competitions.medals[place]
   if (!medal) {
     return <span>{texts.competitions.placeOrdinal(place)}</span>
   }
   return (
-    <span className="competitions-place">
+    <span className="place">
       <MedalSquare place={place} />
       {medal}
     </span>

@@ -1,6 +1,6 @@
 import { useId } from 'react'
+import { MedalSquare } from '../../components/MedalSquare'
 import { texts } from '../../texts'
-import { MedalSquare } from './MedalSquare'
 
 const medalPlaces = [1, 2, 3]
 

@@ -1,43 +1,42 @@
+import type { ReactNode } from 'react'
 import { texts } from '../../texts'
-import type { SparringDto } from '../../types'
-import { comparisonText, recordSegments } from './chartData'
-import type { PeriodKey } from './periods'
-import { TrendChart } from './TrendChart'
+import { recordSegments } from './chartData'
 
 interface RecordStripProps {
-  sparring: SparringDto
-  period: PeriodKey
-  // Length of the period, which is also the length of the previous period
-  days: number
+  wins: number
+  losses: number
+  draws: number
+  winRate: number | null
+  // For example "win rate over 120 rounds"
+  sampleText: string
+  comparison: string | null
+  children?: ReactNode
 }
 
-export function RecordStrip({ sparring, period, days }: RecordStripProps) {
-  const { totals, trend } = sparring
-  const comparison = comparisonText(period, trend.winRateDelta, days)
-
+export function RecordStrip({ wins, losses, draws, winRate, sampleText, comparison, children }: RecordStripProps) {
   return (
     <div className="analytics-record">
       <div className="analytics-record-numbers">
         <div className="analytics-record-number analytics-record-wins">
-          <b>{texts.dashboard.number(totals.wins)}</b>
+          <b>{texts.dashboard.number(wins)}</b>
           <span>{texts.dashboard.wins}</span>
         </div>
         <div className="analytics-record-number analytics-record-losses">
-          <b>{texts.dashboard.number(totals.losses)}</b>
+          <b>{texts.dashboard.number(losses)}</b>
           <span>{texts.dashboard.losses}</span>
         </div>
         <div className="analytics-record-number analytics-record-draws">
-          <b>{texts.dashboard.number(totals.draws)}</b>
+          <b>{texts.dashboard.number(draws)}</b>
           <span>{texts.dashboard.draws}</span>
         </div>
         <div className="analytics-record-meta">
-          <b>{texts.dashboard.percent(totals.winRate ?? 0)}</b>
-          <span>{texts.dashboard.winRateOver(totals.rounds)}</span>
+          <b>{texts.dashboard.percent(winRate ?? 0)}</b>
+          <span>{sampleText}</span>
           {comparison && <span>{comparison}</span>}
         </div>
       </div>
       <div className="analytics-record-bar" aria-hidden="true">
-        {recordSegments(totals).map((segment) => (
+        {recordSegments(wins, losses, draws).map((segment) => (
           <span
             key={segment.result}
             className={`analytics-record-${segment.result.toLowerCase()}`}
@@ -45,10 +44,7 @@ export function RecordStrip({ sparring, period, days }: RecordStripProps) {
           />
         ))}
       </div>
-      <h3 className="analytics-subheading">
-        {trend.bucket === 'Week' ? texts.dashboard.winRateByWeek : texts.dashboard.winRateByMonth}
-      </h3>
-      <TrendChart trend={trend} />
+      {children}
     </div>
   )
 }

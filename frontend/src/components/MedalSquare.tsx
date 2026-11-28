@@ -5,7 +5,7 @@ interface MedalSquareProps {
 
 export function MedalSquare({ place }: MedalSquareProps) {
   return (
-    <svg className={`competitions-medal competitions-medal-${place}`} viewBox="0 0 8 8" aria-hidden="true">
+    <svg className={`medal medal-${place}`} viewBox="0 0 8 8" aria-hidden="true">
       <rect width="8" height="8" shapeRendering="crispEdges" />
     </svg>
   )

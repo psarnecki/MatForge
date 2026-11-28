@@ -1,3 +1,5 @@
+import type { FinishGroupDto, WinRateChangeDto, WinRateGapDto } from './types.ts'
+
 // Thousands separators and at most one decimal (2,354.3)
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 
@@ -18,6 +20,26 @@ const sessionSplit = (grappling: number, other: number) => {
   const parts = [grappling > 0 && `${grappling} grappling`, other > 0 && `${other} other`].filter(Boolean)
   return `${sessionCount(grappling + other)}: ${parts.join(', ')}`
 }
+
+// Tenths of a percent, half away from zero like the API (0.4205 is 421)
+// Shares have at most 4 decimals, so whole hundredths keep the midpoint exact
+const tenths = (share: number) => {
+  const hundredths = Math.round(share * 10000)
+  return Math.sign(hundredths) * Math.round(Math.abs(hundredths) / 10)
+}
+
+// A whole share reads as 100% instead of 100.0%
+const percent = (share: number) => (tenths(share) === 1000 ? '100%' : `${(tenths(share) / 10).toFixed(1)}%`)
+
+// Change of a share in percentage points with one decimal (0.2334 is 23.3)
+const points = (delta: number) => tenths(delta) / 10
+
+const finishCount = (count: number) => (count === 1 ? '1 finish' : `${numberFormat.format(count)} finishes`)
+
+// Training insights come from sparring rounds, competition insights from fights
+type InsightSide = 'training' | 'competition'
+
+const sideName = (side: InsightSide) => (side === 'training' ? 'sparring' : 'competition')
 
 // Formats a number as an ordinal (1st, 2nd, 3rd, etc.)
 const ordinal = (n: number) => {
@@ -299,7 +321,7 @@ export const texts = {
     perWeek: 'Sessions per week',
     sectionSplit: (grappling: number, other: number) =>
       `${numberFormat.format(grappling)} grappling, ${numberFormat.format(other)} other`,
-    percent: (share: number) => `${(share * 100).toFixed(1)}%`,
+    percent,
     dayMonth: (date: Date) => `${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)}`,
     monthYear: (date: Date) => `${monthNames[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`,
     weekOf: (date: Date) => `Week of ${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`,
@@ -318,21 +340,24 @@ export const texts = {
     losses: 'Losses',
     draws: 'Draws',
     winRateOver: (rounds: number) => `win rate over ${rounds === 1 ? '1 round' : `${numberFormat.format(rounds)} rounds`}`,
+    winRateOverFights: (fights: number) =>
+      `win rate over ${fights === 1 ? '1 fight' : `${numberFormat.format(fights)} fights`}`,
     // Change in percentage points, compared with the previous period of the same length
     winRateChange: (delta: number, days: number) => {
-      const points = Math.round(delta * 1000) / 10
-      const sign = points > 0 ? '+' : points < 0 ? '-' : ''
-      return `${sign}${Math.abs(points).toFixed(1)} points vs the previous ${numberFormat.format(days)} days`
+      const change = points(delta)
+      const sign = change > 0 ? '+' : change < 0 ? '-' : ''
+      return `${sign}${Math.abs(change).toFixed(1)} points vs the previous ${numberFormat.format(days)} days`
     },
-    noComparison: (days: number) => `Not enough rounds to compare with the previous ${numberFormat.format(days)} days.`,
+    noComparison: (unit: 'rounds' | 'fights', days: number) =>
+      `Not enough ${unit} to compare with the previous ${numberFormat.format(days)} days.`,
     winRateByWeek: 'Win rate by week',
     winRateByMonth: 'Win rate by month',
     monthOf: (date: Date) => `${monthNames[date.getMonth()]} ${date.getFullYear()}`,
-    winRatePercent: (share: number) => `${(share * 100).toFixed(1)}% win rate`,
+    winRatePercent: (share: number) => `${percent(share)} win rate`,
     noRoundsInBucket: 'No rounds',
     finishesFor: 'Finishes for',
     finishesAgainst: 'Finishes against',
-    finishCount: (count: number) => (count === 1 ? '1 finish' : `${numberFormat.format(count)} finishes`),
+    finishCount,
     noFinishes: 'No finishes recorded in this period.',
     byTechnique: 'By technique',
     byCategory: 'By category',
@@ -341,9 +366,52 @@ export const texts = {
       `${numberFormat.format(recorded)} of ${total === 1 ? '1 finish has' : `${numberFormat.format(total)} finishes have`} a position`,
     noRounds: 'Log a session with sparring rounds to see your record for this period.',
     noRoundsFiltered: 'No sparring rounds match this filter in this period.',
+    competitions: 'Competitions',
+    noCompetitions: 'Add a competition with its fights to see your record for this period.',
+    noCompetitionsFiltered: 'No competitions match this filter in this period.',
+    noFights: 'No fights recorded in this period.',
+    winsByMethod: 'Wins by method',
+    lossesByMethod: 'Losses by method',
+    noWins: 'No wins in this period.',
+    noLosses: 'No losses in this period.',
+    timeline: 'Timeline',
+    fights: 'Fights',
+    fightCount: (count: number) => (count === 1 ? '1 fight' : `${numberFormat.format(count)} fights`),
+    insightsTitle: 'Insights',
+    strengths: 'Strengths',
+    weaknesses: 'Weaknesses',
+    trend: 'Trend',
+    info: 'Info',
+    nothingStandsOut: 'Nothing stands out in the selected period.',
     fromRequired: 'Choose a start date.',
     toRequired: 'Choose an end date.',
     toBeforeFrom: 'End date can\'t be before the start date.',
     dateOutOfRange: (lastYear: number) => `Choose a date from 1 Jan 2000 to 31 Dec ${lastYear}.`,
+    // One sentence per insight rule code, built from its params
+    insights: {
+      DominantFinisherTechnique: (p: FinishGroupDto, side: InsightSide) =>
+        `${p.name} makes up ${percent(p.share)} of your ${sideName(side)} finishes (${finishCount(p.count)}).`,
+      DominantFinisherCategory: (p: FinishGroupDto, side: InsightSide) =>
+        `${p.name} is your main finishing category, with ${percent(p.share)} of your ${sideName(side)} finishes (${finishCount(p.count)}).`,
+      RecurringLossTechnique: (p: FinishGroupDto, side: InsightSide) =>
+        `${p.name} makes up ${percent(p.share)} of the finishes against you in ${sideName(side)} (${finishCount(p.count)}).`,
+      RecurringLossCategory: (p: FinishGroupDto, side: InsightSide) =>
+        `${p.name} is the category you lose to most, with ${percent(p.share)} of the finishes against you in ${sideName(side)} (${finishCount(p.count)}).`,
+      // Positions are recorded for sparring rounds only
+      StrongPosition: (p: FinishGroupDto) =>
+        `${p.name} is your strongest position, with ${percent(p.share)} of your sparring finishes that have a recorded position (${finishCount(p.count)}).`,
+      VulnerablePosition: (p: FinishGroupDto) =>
+        `${percent(p.share)} of the finishes against you in sparring that have a recorded position come from ${p.name} (${finishCount(p.count)}).`,
+      ImprovingWinRate: (p: WinRateChangeDto, side: InsightSide, days: number) =>
+        `Your ${sideName(side)} win rate is up ${Math.abs(points(p.delta)).toFixed(1)} points compared with the previous ${numberFormat.format(days)} days (from ${percent(p.previousWinRate)} to ${percent(p.winRate)}).`,
+      DecliningWinRate: (p: WinRateChangeDto, side: InsightSide, days: number) =>
+        `Your ${sideName(side)} win rate is down ${Math.abs(points(p.delta)).toFixed(1)} points compared with the previous ${numberFormat.format(days)} days (from ${percent(p.previousWinRate)} to ${percent(p.winRate)}).`,
+      CompetitionVsTrainingGap: (p: WinRateGapDto) =>
+        `Your competition win rate (${percent(p.competitionWinRate)}) is ${Math.abs(points(p.delta)).toFixed(1)} points ${p.delta < 0 ? 'lower' : 'higher'} than your sparring win rate (${percent(p.trainingWinRate)}).`,
+      notEnoughRounds: (minSamples: number, samples: number) =>
+        `Sparring insights need at least ${minSamples === 1 ? '1 round' : `${numberFormat.format(minSamples)} rounds`} in the selected period. You have ${numberFormat.format(samples)}.`,
+      notEnoughFights: (minSamples: number, samples: number) =>
+        `Competition insights need at least ${minSamples === 1 ? '1 fight' : `${numberFormat.format(minSamples)} fights`} in the selected period. You have ${numberFormat.format(samples)}. Add fights or choose a longer period.`,
+    },
   },
 }
