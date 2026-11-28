@@ -21,10 +21,17 @@ const sessionSplit = (grappling: number, other: number) => {
   return `${sessionCount(grappling + other)}: ${parts.join(', ')}`
 }
 
-const percent = (share: number) => `${(share * 100).toFixed(1)}%`
+// Tenths of a percent, half away from zero like the API (0.4205 is 421)
+// Shares have at most 4 decimals, so whole hundredths keep the midpoint exact
+const tenths = (share: number) => {
+  const hundredths = Math.round(share * 10000)
+  return Math.sign(hundredths) * Math.round(Math.abs(hundredths) / 10)
+}
+
+const percent = (share: number) => `${(tenths(share) / 10).toFixed(1)}%`
 
 // Change of a share in percentage points with one decimal (0.2334 is 23.3)
-const points = (delta: number) => Math.round(delta * 1000) / 10
+const points = (delta: number) => tenths(delta) / 10
 
 const finishCount = (count: number) => (count === 1 ? '1 finish' : `${numberFormat.format(count)} finishes`)
 
@@ -345,7 +352,7 @@ export const texts = {
     winRateByWeek: 'Win rate by week',
     winRateByMonth: 'Win rate by month',
     monthOf: (date: Date) => `${monthNames[date.getMonth()]} ${date.getFullYear()}`,
-    winRatePercent: (share: number) => `${(share * 100).toFixed(1)}% win rate`,
+    winRatePercent: (share: number) => `${percent(share)} win rate`,
     noRoundsInBucket: 'No rounds',
     finishesFor: 'Finishes for',
     finishesAgainst: 'Finishes against',

@@ -13,7 +13,7 @@ const finish = (rule: FinishInsightRule, params: FinishGroupDto): InsightDto => 
   type: rule.startsWith('Dominant') || rule === 'StrongPosition' ? 'Strength' : 'Weakness',
   params,
 })
-const improving: InsightDto = { rule: 'ImprovingWinRate', type: 'Trend', params: { winRate: 0.6538, previousWinRate: 0.4204, delta: 0.2334 } }
+const improving: InsightDto = { rule: 'ImprovingWinRate', type: 'Trend', params: { winRate: 0.6538, previousWinRate: 0.4205, delta: 0.2334 } }
 const declining: InsightDto = { rule: 'DecliningWinRate', type: 'Trend', params: { winRate: 0.375, previousWinRate: 0.8333, delta: -0.4583 } }
 const gap = (trainingWinRate: number, competitionWinRate: number, delta: number): InsightDto => ({
   rule: 'CompetitionVsTrainingGap',
@@ -80,7 +80,7 @@ describe('insightSentence', () => {
   test('improving win rate names the side and the previous period', () => {
     assert.equal(
       insightSentence(improving, 'training', 90),
-      'Your sparring win rate is up 23.3 points compared with the previous 90 days (from 42.0% to 65.4%).',
+      'Your sparring win rate is up 23.3 points compared with the previous 90 days (from 42.1% to 65.4%).',
     )
     assert.equal(
       insightSentence({ ...improving, params: { winRate: 0.6, previousWinRate: 0.4, delta: 0.2 } }, 'competition', 365),

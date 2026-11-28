@@ -135,11 +135,43 @@ describe('recordSegments', () => {
   })
 })
 
+describe('percent', () => {
+  test('rounds midpoints half away from zero, like the API', () => {
+    assert.equal(texts.dashboard.percent(0.4205), '42.1%')
+    assert.equal(texts.dashboard.percent(0.0315), '3.2%')
+    assert.equal(texts.dashboard.percent(0.1235), '12.4%')
+  })
+
+  test('shows zero and one with one decimal', () => {
+    assert.equal(texts.dashboard.percent(0), '0.0%')
+    assert.equal(texts.dashboard.percent(1), '100.0%')
+  })
+
+  test('the trend tooltip rounds the same way after the chart scale', () => {
+    assert.equal(texts.dashboard.winRatePercent((0.4205 * 100) / 100), '42.1% win rate')
+    assert.equal(texts.dashboard.winRatePercent((0.0315 * 100) / 100), '3.2% win rate')
+  })
+})
+
 describe('winRateChange', () => {
   test('shows the change in points with its sign', () => {
     assert.equal(texts.dashboard.winRateChange(0.2334, 90), '+23.3 points vs the previous 90 days')
     assert.equal(texts.dashboard.winRateChange(-0.05, 30), '-5.0 points vs the previous 30 days')
     assert.equal(texts.dashboard.winRateChange(-0.0004, 1817), '0.0 points vs the previous 1,817 days')
+  })
+
+  test('rounds midpoints half away from zero, like the API', () => {
+    assert.equal(texts.dashboard.winRateChange(0.4205, 90), '+42.1 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(0.0315, 90), '+3.2 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(-0.0315, 90), '-3.2 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(-0.1235, 90), '-12.4 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(-0.0005, 90), '-0.1 points vs the previous 90 days')
+  })
+
+  test('shows no change and a full change', () => {
+    assert.equal(texts.dashboard.winRateChange(0, 90), '0.0 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(1, 90), '+100.0 points vs the previous 90 days')
+    assert.equal(texts.dashboard.winRateChange(-1, 90), '-100.0 points vs the previous 90 days')
   })
 })
 
