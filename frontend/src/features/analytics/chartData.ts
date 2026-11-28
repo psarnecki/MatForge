@@ -1,6 +1,6 @@
 import { parseIsoDate } from '../../lib/dates.ts'
 import { texts } from '../../texts.ts'
-import type { RoundResult, RoundTotalsDto, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
+import type { RoundResult, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
 import type { PeriodKey } from './periods.ts'
 
 export type WeekTickMode = 'day' | 'month' | 'year'
@@ -92,22 +92,28 @@ export function trendChartData(points: TrendPointDto[]): TrendChartPoint[] {
 }
 
 // Parts of the record bar, without empty ones to avoid double gaps
-export function recordSegments(totals: RoundTotalsDto): RecordSegment[] {
-  if (totals.rounds === 0) {
+export function recordSegments(wins: number, losses: number, draws: number): RecordSegment[] {
+  const total = wins + losses + draws
+  if (total === 0) {
     return []
   }
   const parts: RecordSegment[] = [
-    { result: 'Win', percent: (totals.wins / totals.rounds) * 100 },
-    { result: 'Loss', percent: (totals.losses / totals.rounds) * 100 },
-    { result: 'Draw', percent: (totals.draws / totals.rounds) * 100 },
+    { result: 'Win', percent: (wins / total) * 100 },
+    { result: 'Loss', percent: (losses / total) * 100 },
+    { result: 'Draw', percent: (draws / total) * 100 },
   ]
   return parts.filter((part) => part.percent > 0)
 }
 
 // All time has no previous period, so it has nothing to compare with
-export function comparisonText(period: PeriodKey, winRateDelta: number | null, days: number): string | null {
+export function comparisonText(
+  period: PeriodKey,
+  winRateDelta: number | null,
+  days: number,
+  unit: 'rounds' | 'fights',
+): string | null {
   if (period === 'all-time') {
     return null
   }
-  return winRateDelta === null ? texts.dashboard.noComparison(days) : texts.dashboard.winRateChange(winRateDelta, days)
+  return winRateDelta === null ? texts.dashboard.noComparison(unit, days) : texts.dashboard.winRateChange(winRateDelta, days)
 }

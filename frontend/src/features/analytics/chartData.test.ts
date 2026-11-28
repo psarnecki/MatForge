@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { texts } from '../../texts.ts'
-import type { RoundTotalsDto, TrendBucket, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
+import type { TrendBucket, TrendDto, TrendPointDto, WeekDto } from '../../types.ts'
 import { comparisonText, dateTickLabel, recordSegments, toBarRows, trendAxis, trendChartData, weeklyAxis } from './chartData.ts'
 
 // Consecutive Monday weeks starting at the given Monday
@@ -120,17 +120,8 @@ describe('trendAxis', () => {
 })
 
 describe('recordSegments', () => {
-  const totals = (wins: number, losses: number, draws: number): RoundTotalsDto => ({
-    rounds: wins + losses + draws,
-    wins,
-    losses,
-    draws,
-    winRate: null,
-    balance: wins - losses,
-  })
-
-  test('splits the rounds into parts that add up to 100', () => {
-    const parts = recordSegments(totals(42, 27, 9))
+  test('splits the record into parts that add up to 100', () => {
+    const parts = recordSegments(42, 27, 9)
     assert.deepEqual(
       parts.map((part) => part.result),
       ['Win', 'Loss', 'Draw'],
@@ -139,8 +130,8 @@ describe('recordSegments', () => {
   })
 
   test('leaves out empty parts', () => {
-    assert.deepEqual(recordSegments(totals(0, 0, 3)), [{ result: 'Draw', percent: 100 }])
-    assert.deepEqual(recordSegments(totals(0, 0, 0)), [])
+    assert.deepEqual(recordSegments(0, 0, 3), [{ result: 'Draw', percent: 100 }])
+    assert.deepEqual(recordSegments(0, 0, 0), [])
   })
 })
 
@@ -154,12 +145,17 @@ describe('winRateChange', () => {
 
 describe('comparisonText', () => {
   test('shows the change or says there are too few rounds', () => {
-    assert.equal(comparisonText('last-90-days', 0.2334, 90), '+23.3 points vs the previous 90 days')
-    assert.equal(comparisonText('custom', null, 45), 'Not enough rounds to compare with the previous 45 days.')
+    assert.equal(comparisonText('last-90-days', 0.2334, 90, 'rounds'), '+23.3 points vs the previous 90 days')
+    assert.equal(comparisonText('custom', null, 45, 'rounds'), 'Not enough rounds to compare with the previous 45 days.')
+  })
+
+  test('says there are too few fights for competitions', () => {
+    assert.equal(comparisonText('this-year', -0.25, 332, 'fights'), '-25.0 points vs the previous 332 days')
+    assert.equal(comparisonText('last-30-days', null, 30, 'fights'), 'Not enough fights to compare with the previous 30 days.')
   })
 
   test('all time has no comparison', () => {
-    assert.equal(comparisonText('all-time', null, 1819), null)
-    assert.equal(comparisonText('all-time', 0.1, 1819), null)
+    assert.equal(comparisonText('all-time', null, 1819, 'rounds'), null)
+    assert.equal(comparisonText('all-time', 0.1, 1819, 'fights'), null)
   })
 })
