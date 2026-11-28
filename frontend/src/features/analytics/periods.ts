@@ -5,13 +5,13 @@ export type PeriodPreset = 'this-month' | 'last-30-days' | 'last-90-days' | 'thi
 
 export type PeriodKey = PeriodPreset | 'custom'
 
-export type DashboardTab = 'overview' | 'sparring' | 'competitions'
+export type DashboardTab = 'overview' | 'sparring' | 'competitions' | 'insights'
 
 export const periodPresets: PeriodPreset[] = ['this-month', 'last-30-days', 'last-90-days', 'this-year', 'all-time']
 
 export const defaultPeriod: PeriodPreset = 'last-90-days'
 
-const tabs: DashboardTab[] = ['overview', 'sparring', 'competitions']
+const tabs: DashboardTab[] = ['overview', 'sparring', 'competitions', 'insights']
 
 // Null dates mean all time, with the server resolving the range from the earliest data to today
 export interface DateRange {
