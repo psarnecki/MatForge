@@ -96,12 +96,26 @@
   white-space: nowrap;
 }
 
-.goals-badge-achieved {
+/* Achieved goals in green, expired goals with a red badge and a muted bar and value, in progress goals keep the brand bar */
+.goals-row-achieved .goals-badge {
   border-color: var(--win);
   color: var(--win);
 }
 
-.goals-badge-expired {
+.goals-row-achieved .goals-meter-fill {
+  background: var(--win);
+}
+
+.goals-row-expired .goals-badge {
+  border-color: var(--loss);
+  color: var(--loss);
+}
+
+.goals-row-expired .goals-meter-fill {
+  background: var(--text-muted);
+}
+
+.goals-row-expired .goals-value {
   color: var(--text-muted);
 }
 

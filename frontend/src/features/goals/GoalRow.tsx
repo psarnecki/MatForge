@@ -8,17 +8,18 @@ interface GoalRowProps {
   onEdit: (goal: GoalDto) => void
 }
 
-const badgeClass = {
-  InProgress: 'goals-badge',
-  Achieved: 'goals-badge goals-badge-achieved',
-  Expired: 'goals-badge goals-badge-expired',
+// The badge and the bar reflect the state through color, the badge text names it
+const rowClass = {
+  InProgress: 'goals-row',
+  Achieved: 'goals-row goals-row-achieved',
+  Expired: 'goals-row goals-row-expired',
 }
 
 export function GoalRow({ goal, competition, today, onEdit }: GoalRowProps) {
   const width = goalBarWidth(goal)
 
   return (
-    <li className="goals-row">
+    <li className={rowClass[goal.state]}>
       <div className="goals-info">
         <p className="goals-title">
           <button type="button" className="goals-title-button" onClick={() => onEdit(goal)}>
@@ -38,7 +39,7 @@ export function GoalRow({ goal, competition, today, onEdit }: GoalRowProps) {
         )}
       </div>
       <p className="goals-value">{goalValueText(goal)}</p>
-      <p className={badgeClass[goal.state]}>{goalBadge(goal)}</p>
+      <p className="goals-badge">{goalBadge(goal)}</p>
     </li>
   )
 }
