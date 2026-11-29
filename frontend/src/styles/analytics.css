@@ -352,6 +352,10 @@
   margin-top: 32px;
 }
 
+.analytics-timeline-toggle {
+  margin-bottom: 12px;
+}
+
 .analytics-timeline {
   width: 100%;
   border-collapse: collapse;
@@ -623,6 +627,10 @@
 
   .analytics-timeline-list {
     display: block;
+  }
+
+  .analytics-timeline-toggle {
+    width: 100%;
   }
 
   .analytics-record {

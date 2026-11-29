@@ -542,6 +542,8 @@ export const texts = {
     noWins: 'No wins in this period.',
     noLosses: 'No losses in this period.',
     timeline: 'Timeline',
+    showAllCompetitions: (count: number) => `Show all ${numberFormat.format(count)} competitions`,
+    showLatestCompetitions: (count: number) => `Show only the latest ${count}`,
     fights: 'Fights',
     fightCount: (count: number) => (count === 1 ? '1 fight' : `${numberFormat.format(count)} fights`),
     insightsTitle: 'Insights',
