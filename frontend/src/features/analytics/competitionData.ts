@@ -15,3 +15,10 @@ export function methodRows(methods: MethodGroupDto[]): BarRow[] {
 export function timelineDraws(item: TimelineItemDto): number {
   return item.fights - item.wins - item.losses
 }
+
+export const timelineLimit = 10
+
+// Collapsed, only the latest competitions stay, still oldest first
+export function visibleTimeline(timeline: TimelineItemDto[], expanded: boolean): TimelineItemDto[] {
+  return expanded ? timeline : timeline.slice(-timelineLimit)
+}
