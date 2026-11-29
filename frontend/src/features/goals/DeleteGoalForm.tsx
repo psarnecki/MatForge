@@ -29,7 +29,7 @@ export function DeleteGoalForm({ goal, onCancel, onDeleted }: DeleteGoalFormProp
   return (
     <div className="goals-form">
       <p>{texts.goals.deleteGoalQuestion(goal.title)}</p>
-      <div className="goals-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>

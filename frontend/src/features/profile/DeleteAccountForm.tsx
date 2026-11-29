@@ -45,7 +45,7 @@ export function DeleteAccountForm({ email, onCancel }: DeleteAccountFormProps) {
         hint={email}
         autoComplete="off"
       />
-      <div className="profile-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>

@@ -29,7 +29,7 @@ export function DeleteMaterialForm({ material, onCancel, onDeleted }: DeleteMate
   return (
     <div className="materials-form">
       <p>{texts.library.deleteMaterialQuestion(material.title)}</p>
-      <div className="materials-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>

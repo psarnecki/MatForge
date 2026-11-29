@@ -492,9 +492,3 @@
   flex-direction: column;
   gap: 16px;
 }
-
-.sessions-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}

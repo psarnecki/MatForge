@@ -32,7 +32,7 @@ export function DeleteSessionForm({ session, onCancel }: DeleteSessionFormProps)
   return (
     <div className="sessions-dialog">
       <p>{texts.sessions.deleteSessionQuestion(parseIsoDate(session.date)!)}</p>
-      <div className="sessions-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>

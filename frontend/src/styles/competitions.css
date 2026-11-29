@@ -321,12 +321,6 @@
   gap: 16px;
 }
 
-.competitions-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
 @media (max-width: 575px) {
   .competitions-page,
   .competitions-form-page {

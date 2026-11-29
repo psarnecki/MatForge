@@ -41,7 +41,7 @@ export function RenameClubForm({ club, onCancel, onRenamed }: RenameClubFormProp
   return (
     <form className="profile-form" onSubmit={handleSubmit}>
       <Field label={texts.profile.clubName} value={name} onChange={setName} error={error} required maxLength={100} />
-      <div className="profile-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>
