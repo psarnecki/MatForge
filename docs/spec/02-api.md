@@ -160,13 +160,15 @@ Response adds computed fields: `currentValue` (int|null), `progress` (0..1|null)
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/materials?status=&categoryId=` | |
-| POST | `/api/materials` | `{ title, url, categoryId, status, notes }`; `source` is detected |
-| PUT | `/api/materials/{id}` | |
-| PATCH | `/api/materials/{id}/status` | `{ status }` quick change |
+| GET | `/api/materials?status=&categoryId=` | Both optional, alone or together. Newest first (id descending). An unknown `categoryId` returns `400` on `categoryId`. |
+| POST | `/api/materials` | `{ title, url, categoryId, status, notes }`; `source` is detected; a missing `status` is `Saved` |
+| PUT | `/api/materials/{id}` | The same request; replaces the material (a missing `status` is `Saved`) and detects the source again |
+| PATCH | `/api/materials/{id}/status` | `{ status }` quick change (required); returns `200` with the material |
 | DELETE | `/api/materials/{id}` | |
 
 Source detection by host (case-insensitive; the domain or any subdomain such as `www.`, `m.`, `vm.`): `youtube.com` and `youtu.be` → YouTube; `instagram.com` → Instagram; `tiktok.com` → TikTok; `facebook.com`, `fb.com`, and `fb.watch` → Facebook; otherwise Other.
+
+`url` must be an absolute `http` or `https` URL with a host, at most 500 characters; anything else returns `400` on `url`. A `source` sent by the client is ignored. There is no `GET /api/materials/{id}`; `201` has a `Location` header, as for clubs (D-51).
 
 ## 9. Body measurements
 
