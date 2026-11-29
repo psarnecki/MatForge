@@ -162,8 +162,8 @@
   border-color: var(--brand);
 }
 
-/* One line per material from 768 px */
-@media (min-width: 768px) {
+/* One line per material from 992 px, narrower screens keep the stacked rows */
+@media (min-width: 992px) {
   .materials-row {
     grid-template-areas: 'title source category status edit';
     grid-template-columns: minmax(0, 1fr) 140px 200px 150px auto;
