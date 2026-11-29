@@ -434,6 +434,7 @@ export const texts = {
       bodyFatPercent: (value: number) => `${numberFormat.format(value)}%`,
     },
     noValue: '-',
+    notRecorded: 'Not recorded',
     date: 'Date',
     dateText: shortDate,
     editLabel: (date: Date) => `Edit the measurement of ${shortDate(date)}`,

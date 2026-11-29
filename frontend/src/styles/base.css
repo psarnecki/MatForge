@@ -62,6 +62,16 @@ textarea {
   outline-offset: 2px;
 }
 
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 575px) {
   h1 {
     font-size: 28px;
