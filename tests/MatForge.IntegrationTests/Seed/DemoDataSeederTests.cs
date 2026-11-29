@@ -6,6 +6,7 @@ using FluentAssertions;
 using MatForge.Application.Features.Competitions;
 using MatForge.Application.Features.Goals;
 using MatForge.Application.Features.Materials;
+using MatForge.Application.Features.Measurements;
 using MatForge.Application.Features.Sessions;
 using MatForge.Data.Entities;
 using MatForge.Data.Enums;
@@ -43,6 +44,7 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
         rows["Competitions"].Should().BeGreaterThan(20);
         rows["Goals"].Should().Be(2);
         rows["Materials"].Should().Be(8);
+        rows["Measurements"].Should().Be(13);
     }
 
     [Fact]
@@ -177,6 +179,47 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
 
         materials.Should().HaveCount(8);
         errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Every_demo_measurement_passes_the_measurement_validator()
+    {
+        var userId = await EnsureDemoUserAsync();
+        await using var db = fixture.CreateDbContext(userId);
+        var measurements = await db.BodyMeasurements.AsNoTracking().OrderBy(m => m.Date).ToListAsync();
+        var validator = new MeasurementRequestValidator();
+
+        var errors = new List<string>();
+        foreach (var measurement in measurements)
+        {
+            var request = new MeasurementRequest
+            {
+                Date = measurement.Date, WeightKg = measurement.WeightKg, HeightCm = measurement.HeightCm,
+                BodyFatPercent = measurement.BodyFatPercent
+            };
+            errors.AddRange(DataAnnotationErrors(request).Select(error => $"{measurement.Date}: {error}"));
+            var result = await validator.ValidateAsync(request);
+            errors.AddRange(result.Errors.Select(error => $"{measurement.Date} {error.PropertyName}: {error.ErrorMessage}"));
+        }
+
+        measurements.Should().HaveCount(13);
+        errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Demo_measurements_come_every_4_weeks_up_to_the_monday_of_the_end_week()
+    {
+        await using var db = fixture.CreateDbContext();
+        var dictionary = await DemoDictionary.LoadAsync(db);
+        var endDate = new DateOnly(2026, 11, 25);
+
+        var measurements = DemoDataGenerator.Generate(endDate, dictionary).Measurements;
+
+        var expected = Enumerable.Range(0, 13).Select(i => new DateOnly(2026, 11, 23).AddDays(-28 * (12 - i)));
+        measurements.Select(m => m.Date).Should().Equal(expected);
+        measurements.Should().OnlyContain(m => m.WeightKg != null);
+        measurements.Count(m => m.HeightCm != null).Should().Be(2);
+        measurements.Count(m => m.BodyFatPercent != null).Should().Be(5);
     }
 
     [Fact]
@@ -342,7 +385,8 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             ["Competitions"] = await db.Competitions.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId)),
             ["Fights"] = await db.Fights.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.Competition.UserId)),
             ["Goals"] = await db.Goals.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId)),
-            ["Materials"] = await db.Materials.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId))
+            ["Materials"] = await db.Materials.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId)),
+            ["Measurements"] = await db.BodyMeasurements.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId))
         };
     }
 
