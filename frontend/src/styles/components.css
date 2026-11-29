@@ -221,6 +221,12 @@
     order: -1;
     flex-basis: 100%;
   }
+
+  /* Remove and Done stay side by side in the round and fight sheets */
+  .dialog-actions-row > .button-primary {
+    order: 0;
+    flex-basis: 0;
+  }
 }
 
 /* Toast */

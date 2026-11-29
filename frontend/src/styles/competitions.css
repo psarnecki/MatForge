@@ -290,12 +290,6 @@
   white-space: pre-line;
 }
 
-.competitions-sheet-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .competitions-notes {
   display: block;
   width: 100%;
@@ -346,10 +340,6 @@
   .competitions-actions > .button {
     width: 100%;
     margin-top: 8px;
-  }
-
-  .competitions-sheet-actions .button {
-    flex: 1;
   }
 
   .competitions-bar {

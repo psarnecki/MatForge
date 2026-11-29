@@ -148,7 +148,7 @@ export function FightEditor({ lookups, disciplineId, fight, errors, onChange, on
         )}
       </div>
 
-      <div className="competitions-sheet-actions">
+      <div className="dialog-actions dialog-actions-row">
         <Button variant="danger" onClick={onRemove}>
           {texts.competitions.removeFight}
         </Button>
