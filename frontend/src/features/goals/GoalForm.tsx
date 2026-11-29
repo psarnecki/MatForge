@@ -72,6 +72,16 @@ export function GoalForm({ initialValues, competitions, goalId, onSaved, onDelet
     void save(values.isArchived, 'save')
   }
 
+  const startField = (
+    <Field
+      label={isManual ? texts.goals.startDateOptional : texts.goals.startDate}
+      type="date"
+      value={values.startDate}
+      onChange={(startDate) => change({ startDate })}
+      error={fieldErrors.startDate}
+    />
+  )
+
   return (
     <form ref={formRef} className="goals-form" onSubmit={handleSubmit} noValidate>
       <Select
@@ -101,23 +111,20 @@ export function GoalForm({ initialValues, competitions, goalId, onSaved, onDelet
           <p className="field-hint">{competitions.length === 0 ? texts.goals.noCompetitions : texts.goals.competitionHint}</p>
         </div>
       )}
-      {fields.startDate && (
-        <Field
-          label={isManual ? texts.goals.startDateOptional : texts.goals.startDate}
-          type="date"
-          value={values.startDate}
-          onChange={(startDate) => change({ startDate })}
-          error={fieldErrors.startDate}
-        />
-      )}
-      {fields.endDate && (
-        <Field
-          label={isManual ? texts.goals.endDateOptional : texts.goals.endDate}
-          type="date"
-          value={values.endDate}
-          onChange={(endDate) => change({ endDate })}
-          error={fieldErrors.endDate}
-        />
+      {/* Every type has a start date, a prep goal ends on its competition day */}
+      {fields.endDate ? (
+        <div className="goals-dates">
+          {startField}
+          <Field
+            label={isManual ? texts.goals.endDateOptional : texts.goals.endDate}
+            type="date"
+            value={values.endDate}
+            onChange={(endDate) => change({ endDate })}
+            error={fieldErrors.endDate}
+          />
+        </div>
+      ) : (
+        startField
       )}
       {fields.targetValue && (
         <Field

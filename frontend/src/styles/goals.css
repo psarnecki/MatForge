@@ -166,6 +166,14 @@
   margin: 0;
 }
 
+/* Start and end date side by side at every width */
+.goals-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
 .goals-field .field-hint {
   margin-top: 4px;
 }
