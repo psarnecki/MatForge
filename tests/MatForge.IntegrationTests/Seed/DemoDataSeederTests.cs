@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using FluentAssertions;
 using MatForge.Application.Features.Competitions;
 using MatForge.Application.Features.Goals;
+using MatForge.Application.Features.Materials;
 using MatForge.Application.Features.Sessions;
 using MatForge.Data.Entities;
 using MatForge.Data.Enums;
@@ -41,6 +42,7 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
         rows["Rounds"].Should().BeGreaterThan(3000);
         rows["Competitions"].Should().BeGreaterThan(20);
         rows["Goals"].Should().Be(2);
+        rows["Materials"].Should().Be(8);
     }
 
     [Fact]
@@ -150,6 +152,44 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
 
         goals.Should().HaveCount(2);
         errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Every_demo_material_passes_the_material_validators_and_has_its_detected_source()
+    {
+        var userId = await EnsureDemoUserAsync();
+        await using var db = fixture.CreateDbContext(userId);
+        var materials = await db.Materials.AsNoTracking().OrderBy(m => m.Id).ToListAsync();
+        var validator = new MaterialRequestValidator(db);
+
+        var errors = new List<string>();
+        foreach (var material in materials)
+        {
+            var request = ToRequest(material);
+            errors.AddRange(DataAnnotationErrors(request).Select(error => $"{material.Title}: {error}"));
+            var result = await validator.ValidateAsync(request);
+            errors.AddRange(result.Errors.Select(error => $"{material.Title} {error.PropertyName}: {error.ErrorMessage}"));
+            if (material.Source != SourceDetector.Detect(material.Url))
+            {
+                errors.Add($"{material.Title}: source {material.Source} differs from the detected one");
+            }
+        }
+
+        materials.Should().HaveCount(8);
+        errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Demo_materials_cover_every_source_and_status_and_one_has_no_category()
+    {
+        await using var db = fixture.CreateDbContext();
+        var dictionary = await DemoDictionary.LoadAsync(db);
+
+        var materials = DemoDataGenerator.Generate(new DateOnly(2026, 11, 25), dictionary).Materials;
+
+        materials.Select(m => m.Source).Distinct().Should().BeEquivalentTo(Enum.GetValues<MaterialSource>());
+        materials.Select(m => m.Status).Distinct().Should().BeEquivalentTo(Enum.GetValues<MaterialStatus>());
+        materials.Should().ContainSingle(m => m.CategoryId == null);
     }
 
     [Fact]
@@ -301,7 +341,8 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             ["Rounds"] = await db.SparringRounds.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.TrainingSession.UserId)),
             ["Competitions"] = await db.Competitions.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId)),
             ["Fights"] = await db.Fights.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.Competition.UserId)),
-            ["Goals"] = await db.Goals.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId))
+            ["Goals"] = await db.Goals.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId)),
+            ["Materials"] = await db.Materials.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId))
         };
     }
 
@@ -365,6 +406,15 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
         CompetitionId = goal.CompetitionId,
         ManualProgressPercent = goal.ManualProgressPercent,
         IsArchived = goal.IsArchived
+    };
+
+    private static MaterialRequest ToRequest(Material material) => new()
+    {
+        Title = material.Title,
+        Url = material.Url,
+        CategoryId = material.CategoryId,
+        Status = material.Status,
+        Notes = material.Notes
     };
 
     private static SessionRequest ToRequest(TrainingSession session) => new()
