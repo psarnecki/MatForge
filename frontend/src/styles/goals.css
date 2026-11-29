@@ -201,8 +201,8 @@
   resize: vertical;
 }
 
-/* One row per goal from 768 px, as in the mockup */
-@media (min-width: 768px) {
+/* One row per goal from 992 px, narrower screens keep the stacked rows */
+@media (min-width: 992px) {
   .goals-row {
     grid-template-areas: 'info progress value badge';
     grid-template-columns: minmax(0, 1fr) minmax(120px, 300px) 110px 130px;
