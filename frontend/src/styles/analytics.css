@@ -485,8 +485,13 @@
   color: var(--text-muted);
 }
 
-.analytics-columns ~ .analytics-insights {
+/* Trend and info side by side, a single list takes the full width */
+.analytics-insights-more {
   margin-top: 32px;
+}
+
+.analytics-insights-more > :only-child {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 767px) {
