@@ -191,6 +191,11 @@ describe('goalValueText', () => {
   test('shows the days to the competition for a prep goal without a target', () => {
     assert.equal(goalValueText(prep({ targetValue: null, progress: null })), '28 days')
     assert.equal(goalValueText(prep({ targetValue: null, progress: null, daysRemaining: 1 })), '1 day')
+    assert.equal(goalValueText(prep({ targetValue: null, progress: null, daysRemaining: 0 })), 'Today')
+  })
+
+  test('shows no value for a prep goal without a target after the competition', () => {
+    assert.equal(goalValueText(prep({ targetValue: null, progress: null, daysRemaining: 0, state: 'Achieved' })), '')
   })
 })
 

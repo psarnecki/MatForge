@@ -359,7 +359,7 @@ export const texts = {
     until: (date: string) => `until ${date}`,
     count: (current: number, target: number) => `${numberFormat.format(current)} / ${numberFormat.format(target)}`,
     percent: (value: number) => `${value}%`,
-    days: (count: number) => (count === 1 ? '1 day' : `${numberFormat.format(count)} days`),
+    days: (count: number) => (count === 0 ? 'Today' : count === 1 ? '1 day' : `${numberFormat.format(count)} days`),
     sessionsSince: (count: number, date: string) => `${sessionCount(count)} since ${date}`,
     daysLeft: (count: number) => (count === 0 ? 'Last day' : count === 1 ? '1 day left' : `${numberFormat.format(count)} days left`),
     achieved: 'Achieved',

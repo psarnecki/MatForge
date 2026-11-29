@@ -129,7 +129,8 @@ export function goalValueText(goal: GoalDto): string {
     return texts.goals.percent(goal.manualProgressPercent ?? 0)
   }
   if (goal.targetValue === null) {
-    return texts.goals.days(goal.daysRemaining ?? 0)
+    // After the competition the badge says Achieved, so the days are no longer relevant
+    return goal.state === 'InProgress' ? texts.goals.days(goal.daysRemaining ?? 0) : ''
   }
   return texts.goals.count(goal.currentValue ?? 0, goal.targetValue)
 }
