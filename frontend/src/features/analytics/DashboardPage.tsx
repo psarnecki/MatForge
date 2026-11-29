@@ -83,7 +83,7 @@ export function DashboardPage() {
             />
           </div>
           <div className={tabClass('overview')}>
-            <OverviewSection overview={overview.data} />
+            <OverviewSection overview={overview.data} filtered={query.disciplineId !== null} />
           </div>
           <div className={tabClass('sparring')}>
             <SparringSection

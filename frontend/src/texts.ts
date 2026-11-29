@@ -479,6 +479,7 @@ export const texts = {
     empty: 'Log a training session to see your numbers for this period.',
     logTraining: 'Log training',
     overview: 'Overview',
+    overviewUnfiltered: 'The filter does not apply to the overview.',
     number: (value: number) => numberFormat.format(value),
     sessions: 'Sessions',
     hours: 'Hours',

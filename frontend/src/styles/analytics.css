@@ -131,6 +131,13 @@
   margin: 32px 0 12px;
 }
 
+/* Sits under the Overview heading */
+.analytics-filter-note {
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 .analytics-note {
   margin-top: 32px;
   color: var(--text-muted);
