@@ -109,3 +109,8 @@ export function readMaterialErrors(serverErrors: Record<string, string[]>, reque
 export function categoryName(categories: LookupItemDto[], categoryId: number | null): string {
   return categories.find((category) => category.id === categoryId)?.name ?? texts.library.noCategory
 }
+
+// The first line with text, shown under the title
+export function notesPreview(notes: string | null): string | null {
+  return notes?.split('\n').map((line) => line.trim()).find((line) => line !== '') ?? null
+}

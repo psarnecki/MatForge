@@ -52,8 +52,12 @@
   border-top: 1px solid var(--line);
 }
 
-.materials-title {
+.materials-main {
   grid-area: title;
+  min-width: 0;
+}
+
+.materials-title {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 600;
@@ -67,6 +71,16 @@
 
 .materials-title a:hover {
   text-decoration: underline;
+}
+
+/* One line, the full notes are in the edit dialog */
+.materials-preview {
+  margin: 0 0 4px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .materials-source {
@@ -163,7 +177,8 @@
     gap: 24px;
   }
 
-  .materials-title {
+  .materials-title,
+  .materials-preview {
     margin: 0;
   }
 }
