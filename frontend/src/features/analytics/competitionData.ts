@@ -18,7 +18,8 @@ export function timelineDraws(item: TimelineItemDto): number {
 
 export const timelineLimit = 10
 
-// Collapsed, only the latest competitions stay, still oldest first
+// Newest first (the API returns the oldest first), collapsed to the latest competitions
 export function visibleTimeline(timeline: TimelineItemDto[], expanded: boolean): TimelineItemDto[] {
-  return expanded ? timeline : timeline.slice(-timelineLimit)
+  const newestFirst = [...timeline].reverse()
+  return expanded ? newestFirst : newestFirst.slice(0, timelineLimit)
 }

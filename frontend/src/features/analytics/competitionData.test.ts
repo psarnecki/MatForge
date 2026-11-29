@@ -57,16 +57,24 @@ describe('visibleTimeline', () => {
     }))
   const ids = (items: TimelineItemDto[]) => items.map((entry) => entry.competitionId)
 
-  test('keeps the latest ten oldest first when collapsed', () => {
-    assert.deepEqual(ids(visibleTimeline(timeline(25), false)), [16, 17, 18, 19, 20, 21, 22, 23, 24, 25])
+  test('keeps the latest ten newest first when collapsed', () => {
+    assert.deepEqual(ids(visibleTimeline(timeline(25), false)), [25, 24, 23, 22, 21, 20, 19, 18, 17, 16])
   })
 
-  test('shows every competition when expanded', () => {
-    assert.equal(visibleTimeline(timeline(25), true).length, 25)
+  test('shows every competition newest first when expanded', () => {
+    const items = ids(visibleTimeline(timeline(25), true))
+    assert.equal(items.length, 25)
+    assert.deepEqual([items[0], items[24]], [25, 1])
   })
 
   test('shows a short timeline whole', () => {
-    assert.deepEqual(ids(visibleTimeline(timeline(10), false)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    assert.deepEqual(ids(visibleTimeline(timeline(3), false)), [1, 2, 3])
+    assert.deepEqual(ids(visibleTimeline(timeline(10), false)), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+    assert.deepEqual(ids(visibleTimeline(timeline(3), false)), [3, 2, 1])
+  })
+
+  test('leaves the given list unchanged', () => {
+    const given = timeline(3)
+    visibleTimeline(given, true)
+    assert.deepEqual(ids(given), [1, 2, 3])
   })
 })

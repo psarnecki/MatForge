@@ -6,7 +6,7 @@ import { texts } from '../../texts'
 import type { TimelineItemDto } from '../../types'
 import { timelineDraws, timelineLimit, visibleTimeline } from './competitionData'
 
-// Table on larger screens and stacked rows on phone, oldest first as returned
+// Table on larger screens and stacked rows on phone, newest first
 export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] }) {
   const [expanded, setExpanded] = useState(false)
   const items = visibleTimeline(timeline, expanded)
@@ -23,17 +23,6 @@ export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] 
 
   return (
     <>
-      {/* Above the rows, so the older rows open under the button and it stays in place */}
-      {timeline.length > timelineLimit && (
-        <button
-          type="button"
-          className="button button-secondary analytics-timeline-toggle"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? texts.dashboard.showLatestCompetitions(timelineLimit) : texts.dashboard.showAllCompetitions(timeline.length)}
-        </button>
-      )}
       <table className="analytics-timeline">
         <thead>
           <tr>
@@ -78,6 +67,17 @@ export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] 
           </li>
         ))}
       </ul>
+      {/* After the rows, so the older rows open above the button */}
+      {timeline.length > timelineLimit && (
+        <button
+          type="button"
+          className="button button-secondary analytics-timeline-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? texts.dashboard.showLatestCompetitions(timelineLimit) : texts.dashboard.showAllCompetitions(timeline.length)}
+        </button>
+      )}
     </>
   )
 }
