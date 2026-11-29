@@ -129,3 +129,15 @@
     font-size: 14px;
   }
 }
+
+/* Measure toggle as wide as its labels from 576 px */
+@media (min-width: 576px) {
+  .measurements-chart-section .segments {
+    width: fit-content;
+  }
+
+  .measurements-chart-section .segments button {
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+}
