@@ -110,6 +110,26 @@ export interface MeasurementChartPoint {
   value: number
 }
 
+export interface MeasurementChartAxis {
+  domain: [number, number]
+  // The first day of each month inside the domain
+  ticks: number[]
+}
+
+const dayMs = 86400000
+
+// Two weeks of space on both sides keep the end points off the edges and give a single point a range
+export function chartAxis(points: MeasurementChartPoint[]): MeasurementChartAxis {
+  const times = points.map((point) => point.time)
+  const start = new Date(Math.min(...times) - 14 * dayMs)
+  const end = Math.max(...times) + 14 * dayMs
+  const ticks: number[] = []
+  for (let month = new Date(start.getFullYear(), start.getMonth() + 1, 1); month.getTime() <= end; month.setMonth(month.getMonth() + 1)) {
+    ticks.push(month.getTime())
+  }
+  return { domain: [start.getTime(), end], ticks }
+}
+
 // Entries without a value for the measure are left out, so the line joins the measured points
 export function chartPoints(measurements: MeasurementDto[], measure: Measure): MeasurementChartPoint[] {
   return measurements.flatMap((measurement) => {

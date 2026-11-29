@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { MeasurementDto } from '../../types.ts'
 import {
+  chartAxis,
   chartPoints,
   measureText,
   newestFirst,
@@ -135,5 +136,21 @@ describe('chartPoints', () => {
     assert.equal(chartPoints([fatOnly], 'bodyFatPercent').length, 1)
     assert.deepEqual(chartPoints([], 'weightKg'), [])
     assert.deepEqual(chartPoints([weightOnly], 'heightCm'), [])
+  })
+})
+
+describe('chartAxis', () => {
+  const time = (date: string) => new Date(`${date}T00:00:00`).getTime()
+
+  test('adds two weeks on both sides and puts a tick on the first day of each month inside', () => {
+    const axis = chartAxis(chartPoints([full, weightOnly], 'weightKg'))
+    assert.deepEqual(axis.domain, [time('2026-09-21'), time('2026-11-16')])
+    assert.deepEqual(axis.ticks, [time('2026-10-01'), time('2026-11-01')])
+  })
+
+  test('gives a single point a four-week range', () => {
+    const axis = chartAxis(chartPoints([fatOnly], 'bodyFatPercent'))
+    assert.deepEqual(axis.domain, [time('2026-11-16'), time('2026-12-14')])
+    assert.deepEqual(axis.ticks, [time('2026-12-01')])
   })
 })

@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
-import { Placeholder } from './components/Placeholder'
 import { ToastProvider } from './components/ToastProvider'
 import { DashboardPage } from './features/analytics/DashboardPage'
 import { LoginPage } from './features/auth/LoginPage'
@@ -10,10 +9,10 @@ import { CompetitionFormPage } from './features/competitions/CompetitionFormPage
 import { CompetitionsPage } from './features/competitions/CompetitionsPage'
 import { GoalsPage } from './features/goals/GoalsPage'
 import { LibraryPage } from './features/materials/LibraryPage'
+import { BodyPage } from './features/measurements/BodyPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { SessionFormPage } from './features/sessions/SessionFormPage'
 import { TrainingPage } from './features/sessions/TrainingPage'
-import { texts } from './texts'
 
 export default function App() {
   return (
@@ -33,7 +32,7 @@ export default function App() {
               <Route path="competitions/:id" element={<CompetitionFormPage />} />
               <Route path="goals" element={<GoalsPage />} />
               <Route path="library" element={<LibraryPage />} />
-              <Route path="body" element={<Placeholder title={texts.nav.body} />} />
+              <Route path="body" element={<BodyPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>
