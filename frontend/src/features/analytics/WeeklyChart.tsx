@@ -1,8 +1,8 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ChartTooltip } from '../../components/ChartTooltip'
 import { parseIsoDate } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { WeekDto } from '../../types'
-import { ChartTooltip } from './ChartTooltip'
 import { dateTickLabel, weeklyAxis } from './chartData'
 
 const axisTick = { fill: 'var(--text-muted)', fontSize: 12 }

@@ -34,6 +34,11 @@ const percent = (share: number) => (tenths(share) === 1000 ? '100%' : `${(tenths
 // Change of a share in percentage points with one decimal (0.2334 is 23.3)
 const points = (delta: number) => tenths(delta) / 10
 
+// Measurements keep the decimals of their database columns (81.25 kg, 181.5 cm)
+const twoDecimals = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+
+const shortDate = (date: Date) => `${date.getDate()} ${monthNames[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`
+
 const finishCount = (count: number) => (count === 1 ? '1 finish' : `${numberFormat.format(count)} finishes`)
 
 // Training insights come from sparring rounds, competition insights from fights
@@ -407,6 +412,51 @@ export const texts = {
       Facebook: 'Facebook',
       Other: 'Other site',
     },
+  },
+  body: {
+    title: 'Body',
+    newMeasurement: 'New measurement',
+    empty: 'No measurements yet. Add your weight, height or body fat to see how they change.',
+    measure: 'Measure',
+    measures: {
+      weightKg: 'Weight',
+      heightCm: 'Height',
+      bodyFatPercent: 'Body fat',
+    },
+    noValues: {
+      weightKg: 'No weight recorded yet.',
+      heightCm: 'No height recorded yet.',
+      bodyFatPercent: 'No body fat recorded yet.',
+    },
+    values: {
+      weightKg: (value: number) => `${twoDecimals.format(value)} kg`,
+      heightCm: (value: number) => `${numberFormat.format(value)} cm`,
+      bodyFatPercent: (value: number) => `${numberFormat.format(value)}%`,
+    },
+    noValue: '-',
+    date: 'Date',
+    dateText: shortDate,
+    editLabel: (date: Date) => `Edit the measurement of ${shortDate(date)}`,
+    newMeasurementTitle: 'New measurement',
+    editMeasurementTitle: 'Edit measurement',
+    deleteMeasurementTitle: 'Delete measurement',
+    dateRequired: 'Choose a date.',
+    valuesHint: 'Fill in at least one of weight, height and body fat.',
+    labels: {
+      weightKg: 'Weight (kg)',
+      heightCm: 'Height (cm)',
+      bodyFatPercent: 'Body fat (%)',
+    },
+    outOfRange: {
+      weightKg: 'Enter a weight from 20 to 300 kg.',
+      heightCm: 'Enter a height from 100 to 250 cm.',
+      bodyFatPercent: 'Enter a body fat from 2 to 60%.',
+    },
+    saveMeasurement: 'Save measurement',
+    deleteMeasurement: 'Delete measurement',
+    deleteMeasurementQuestion: (date: Date) => `Delete the measurement of ${shortDate(date)}? This cannot be undone.`,
+    measurementSaved: 'Measurement saved',
+    measurementDeleted: 'Measurement deleted',
   },
   dashboard: {
     title: 'Dashboard',

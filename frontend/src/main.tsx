@@ -14,6 +14,7 @@ import './styles/sessions.css'
 import './styles/competitions.css'
 import './styles/goals.css'
 import './styles/materials.css'
+import './styles/measurements.css'
 import './styles/analytics.css'
 import App from './App.tsx'
 

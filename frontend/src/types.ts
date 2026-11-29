@@ -241,6 +241,22 @@ export interface MaterialRequest {
   notes: string | null
 }
 
+// At least one of the three values is set
+export interface MeasurementDto {
+  id: number
+  date: string
+  weightKg: number | null
+  heightCm: number | null
+  bodyFatPercent: number | null
+}
+
+export interface MeasurementRequest {
+  date: string | null
+  weightKg: number | null
+  heightCm: number | null
+  bodyFatPercent: number | null
+}
+
 export interface LookupsDto {
   disciplines: DisciplineDto[]
   characters: TrainingCharacterDto[]

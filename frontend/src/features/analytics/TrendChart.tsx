@@ -1,8 +1,8 @@
 import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ChartTooltip } from '../../components/ChartTooltip'
 import { parseIsoDate } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { TrendDto } from '../../types'
-import { ChartTooltip } from './ChartTooltip'
 import { dateTickLabel, trendAxis, trendChartData, type TrendChartPoint } from './chartData'
 
 const axisTick = { fill: 'var(--text-muted)', fontSize: 12 }

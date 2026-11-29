@@ -98,9 +98,10 @@ Work in order. Each task is a small, testable increment with its own Definition 
 - Demo data: the demo seeder also creates a few sample materials for the demo user (D-47).
 - Also done here (D-51): list newest first, `400` for an unknown category filter, URL rules (absolute `http` or `https`, 500 characters), source detected again on `PUT`, `PATCH` returning the material, filters as two selects, Edit and Delete material in one dialog, 8 demo materials.
 
-**T18 Body measurements** [01 §4.10, 02 §9, 04 §4.8] (MUST)
+**T18 Body measurements** [01 §4.10, 02 §9, 04 §4.8] (MUST, done)
 - CRUD with unique date rule, chart.
 - Demo data: the demo seeder also creates a few sample measurements for the demo user (D-47).
+- Also done here (D-52): `400` for a date after today and for more decimals than a column holds, optional `from`/`to` filters with the competitions rules, chart lines that leave out entries without the shown value, a table of entries at every width with edit and delete in one dialog, 13 demo measurements, `ChartTooltip` shared; known limitation: one entry per day.
 
 **T19 Mobile and design polish** [04] (MUST)
 - Review every screen at 360, 390, 768, and 1440 px against `docs/design/` and the "do not do this" list; keyboard focus; contrast check; `prefers-reduced-motion`.

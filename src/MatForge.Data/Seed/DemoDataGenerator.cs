@@ -5,7 +5,7 @@ using MatForge.Data.Enums;
 namespace MatForge.Data.Seed;
 
 public record DemoData(List<Club> Clubs, List<UserBelt> Belts, List<TrainingSession> Sessions, List<Competition> Competitions,
-    List<Goal> Goals, List<Material> Materials);
+    List<Goal> Goals, List<Material> Materials, List<BodyMeasurement> Measurements);
 
 // Five years of a competitive grappler's training, aligned to the week of the end date
 public static class DemoDataGenerator
@@ -69,8 +69,28 @@ public static class DemoDataGenerator
             }
         ];
 
-        return new DemoData(clubs, [belt], sessions, competitions, goals, Materials(dictionary));
+        return new DemoData(clubs, [belt], sessions, competitions, goals, Materials(dictionary), Measurements(endWeekMonday));
     }
+
+    // Weight (with a bump in the injury weeks), height and body fat
+    private static readonly (decimal WeightKg, decimal? HeightCm, decimal? BodyFatPercent)[] MeasurementValues =
+    [
+        (84.6m, 181.0m, 19.2m), (84.1m, null, null), (83.7m, null, null),
+        (83.2m, null, 18.4m), (82.9m, null, null), (82.6m, null, null),
+        (83.4m, null, 19.6m), (84.0m, null, null), (83.5m, null, null),
+        (82.8m, null, 18.1m), (82.1m, null, null), (81.7m, null, null),
+        (81.2m, 181.5m, 17.3m)
+    ];
+
+    // One entry every 4 weeks, the last one on the Monday of the end week
+    private static List<BodyMeasurement> Measurements(DateOnly endWeekMonday) =>
+        MeasurementValues
+            .Select((values, index) => new BodyMeasurement
+            {
+                Date = endWeekMonday.AddDays(-28 * (MeasurementValues.Length - 1 - index)),
+                WeightKg = values.WeightKg, HeightCm = values.HeightCm, BodyFatPercent = values.BodyFatPercent
+            })
+            .ToList();
 
     // Sample links on each source's real host, hardcoded because source detection lives in the Application layer
     private static List<Material> Materials(DemoDictionary dictionary)

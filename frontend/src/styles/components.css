@@ -437,3 +437,16 @@
     color: var(--chrome-text-muted);
   }
 }
+
+.chart-tooltip {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip-title {
+  font-weight: 600;
+}

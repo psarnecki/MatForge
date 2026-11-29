@@ -174,10 +174,12 @@ Source detection by host (case-insensitive; the domain or any subdomain such as 
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/measurements?from=&to=` | Sorted by date asc |
-| POST | `/api/measurements` | 409 if the date already has an entry |
-| PUT | `/api/measurements/{id}` | |
+| GET | `/api/measurements?from=&to=` | Both optional and inclusive, alone or together; `to` before `from` returns `400` on `to`; no maximum range. Sorted by date asc |
+| POST | `/api/measurements` | `{ date, weightKg, heightCm, bodyFatPercent }`; 409 if the date already has an entry |
+| PUT | `/api/measurements/{id}` | The same request; 409 if another entry has the date |
 | DELETE | `/api/measurements/{id}` | |
+
+At least one value is required (`400` on `weightKg`); a date after today and a value with more decimals than its column holds return `400` on that field. There is no `GET /api/measurements/{id}`; `201` has a `Location` header, as for clubs (D-52).
 
 ## 10. Analytics
 

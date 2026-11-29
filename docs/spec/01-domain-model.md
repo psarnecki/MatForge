@@ -195,12 +195,12 @@ Progress, current value, and state are **computed on read**, never stored (`03-a
 
 | Field | Type | Req | Notes |
 |---|---|---|---|
-| Date | DateOnly | yes | unique per user and date |
+| Date | DateOnly | yes | unique per user and date; not after today |
 | WeightKg | decimal(5,2) | no | 20..300 |
 | HeightCm | decimal(5,1) | no | 100..250 |
 | BodyFatPercent | decimal(4,1) | no | 2..60 |
 
-At least one of the three values must be present.
+At least one of the three values must be present. A value with more decimals than its column holds returns `400`, it is not rounded (D-52).
 
 ## 5. Delete behavior
 
