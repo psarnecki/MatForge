@@ -82,7 +82,15 @@ export const texts = {
     registerTitle: 'Create account',
     email: 'Email',
     password: 'Password',
-    passwordHint: 'At least 6 characters, with an uppercase and a lowercase letter, a digit and a symbol.',
+    passwordRules: {
+      length: 'At least 6 characters',
+      uppercase: 'An uppercase letter',
+      lowercase: 'A lowercase letter',
+      digit: 'A digit',
+      symbol: 'A symbol, for example ! or #',
+    },
+    // Read after a met rule by screen readers
+    passwordRuleMet: '(done)',
     confirmPassword: 'Confirm password',
     passwordsDoNotMatch: 'Passwords do not match.',
     passwordRejected: 'Choose a stronger password.',
