@@ -228,6 +228,7 @@ export const texts = {
   competitions: {
     title: 'Competitions',
     addCompetition: 'Add competition',
+    upcoming: 'Upcoming',
     empty: 'No competitions yet. Add a competition and its fights to see your record here.',
     date: 'Date',
     competition: 'Competition',
