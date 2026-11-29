@@ -307,16 +307,16 @@ export function SessionForm({ lookups, clubs, initialValues, sessionId, onDelete
         </p>
       )}
       <div className="sessions-actions">
+        {onDelete && (
+          <Button variant="danger" onClick={onDelete}>
+            {texts.sessions.deleteSession}
+          </Button>
+        )}
         <div className="sessions-bar">
           <Button type="submit" loading={saving}>
             {texts.sessions.saveSession}
           </Button>
         </div>
-        {onDelete && (
-          <Button variant="secondary" onClick={onDelete}>
-            {texts.sessions.deleteSession}
-          </Button>
-        )}
       </div>
     </form>
   )

@@ -268,16 +268,16 @@ export function CompetitionForm({ lookups, initialValues, competitionId, onDelet
         </p>
       )}
       <div className="competitions-actions">
+        {onDelete && (
+          <Button variant="danger" onClick={onDelete}>
+            {texts.competitions.deleteCompetition}
+          </Button>
+        )}
         <div className="competitions-bar">
           <Button type="submit" loading={saving}>
             {texts.competitions.saveCompetition}
           </Button>
         </div>
-        {onDelete && (
-          <Button variant="secondary" onClick={onDelete}>
-            {texts.competitions.deleteCompetition}
-          </Button>
-        )}
       </div>
     </form>
   )

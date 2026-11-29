@@ -302,11 +302,15 @@
   resize: vertical;
 }
 
-/* Save on the left and Delete on the right, on mobile Save moves to the bottom bar */
+/* Delete on the left and Save on the right, on mobile Save moves to the bottom bar */
 .competitions-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
+}
+
+.competitions-actions > .button {
+  margin-right: auto;
 }
 
 .competitions-dialog {
