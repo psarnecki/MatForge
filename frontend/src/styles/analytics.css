@@ -246,6 +246,10 @@
   font-size: 14px;
 }
 
+.analytics-record-wins b {
+  color: var(--win);
+}
+
 .analytics-record-losses b {
   color: var(--brand);
 }
