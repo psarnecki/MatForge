@@ -519,6 +519,16 @@
   }
 }
 
+/* Name and numbers on one line, the bar under them, below 992 px the names have no room beside the bar */
+@media (max-width: 991px) {
+  .analytics-bar-row {
+    grid-template-areas:
+      'name count share'
+      'bar bar bar';
+    grid-template-columns: minmax(0, 1fr) 48px 56px;
+  }
+}
+
 @media (max-width: 575px) {
   .analytics-controls,
   .analytics-period {
@@ -579,14 +589,6 @@
 
   .analytics-stat-value {
     font-size: 28px;
-  }
-
-  /* Name and numbers on one line, the bar under them */
-  .analytics-bar-row {
-    grid-template-areas:
-      'name count share'
-      'bar bar bar';
-    grid-template-columns: minmax(0, 1fr) 48px 56px;
   }
 
   .analytics-tabs {
