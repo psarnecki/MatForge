@@ -1,0 +1,220 @@
+/* Heading with action beside it on desktop and fixed bottom bar on mobile */
+.materials-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.materials-filters {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.materials-filters .field {
+  width: 220px;
+}
+
+.materials-content {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+}
+
+.materials-error {
+  margin: 0;
+  color: var(--brand-text);
+}
+
+.materials-muted {
+  color: var(--text-muted);
+}
+
+.materials-list {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+/* Stacked on mobile and tablet: title and Edit, then source and category beside the status */
+.materials-row {
+  display: grid;
+  grid-template-areas:
+    'title edit'
+    'source status'
+    'category status';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.materials-title {
+  grid-area: title;
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.materials-title a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.materials-title a:hover {
+  text-decoration: underline;
+}
+
+.materials-source {
+  grid-area: source;
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.materials-source-icon {
+  flex: none;
+}
+
+.materials-category {
+  grid-area: category;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.materials-status {
+  grid-area: status;
+  height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.materials-status[aria-busy='true'] {
+  color: var(--text-muted);
+}
+
+.materials-edit {
+  grid-area: edit;
+  justify-self: end;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.materials-edit:hover {
+  color: var(--text);
+}
+
+.materials-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.materials-form p {
+  margin: 0;
+}
+
+.materials-notes {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+  resize: vertical;
+}
+
+.materials-notes[aria-invalid='true'] {
+  border-color: var(--brand);
+}
+
+.materials-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* One line per material from 768 px */
+@media (min-width: 768px) {
+  .materials-row {
+    grid-template-areas: 'title source category status edit';
+    grid-template-columns: minmax(0, 1fr) 140px 200px 150px auto;
+    gap: 24px;
+  }
+
+  .materials-title {
+    margin: 0;
+  }
+}
+
+/* Wider dialog for the material form, the bottom sheet stays full width on mobile */
+@media (min-width: 576px) {
+  .materials-dialog {
+    width: min(560px, calc(100% - 32px));
+  }
+}
+
+@media (max-width: 575px) {
+  /* Keeps the end of the page visible above the bar */
+  .materials-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 80px;
+  }
+
+  .materials-actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .materials-actions .button {
+    width: 100%;
+  }
+
+  .materials-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+  }
+
+  .materials-filters .field {
+    width: auto;
+  }
+
+  .materials-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .materials-dialog-actions .button {
+    width: 100%;
+  }
+}

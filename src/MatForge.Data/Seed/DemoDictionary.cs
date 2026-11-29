@@ -10,7 +10,8 @@ public record DemoDictionary(
     Dictionary<string, int> Characters,
     Dictionary<string, int> ActivityTypes,
     Dictionary<string, int> Techniques,
-    Dictionary<string, int> Positions)
+    Dictionary<string, int> Positions,
+    Dictionary<string, int> MaterialCategories)
 {
     public static async Task<DemoDictionary> LoadAsync(AppDbContext db, CancellationToken cancellationToken = default) =>
         new(
@@ -27,5 +28,7 @@ public record DemoDictionary(
             await db.Techniques.Select(t => new { t.Code, t.Id })
                 .ToDictionaryAsync(t => t.Code, t => t.Id, cancellationToken),
             await db.Positions.Select(p => new { p.Code, p.Id })
-                .ToDictionaryAsync(p => p.Code, p => p.Id, cancellationToken));
+                .ToDictionaryAsync(p => p.Code, p => p.Id, cancellationToken),
+            await db.MaterialCategories.Select(c => new { c.Code, c.Id })
+                .ToDictionaryAsync(c => c.Code, c => c.Id, cancellationToken));
 }

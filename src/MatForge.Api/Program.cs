@@ -7,6 +7,7 @@ using MatForge.Application.Features.Clubs;
 using MatForge.Application.Features.Competitions;
 using MatForge.Application.Features.Goals;
 using MatForge.Application.Features.Lookups;
+using MatForge.Application.Features.Materials;
 using MatForge.Application.Features.Profile;
 using MatForge.Application.Features.Sessions;
 using MatForge.Data;
@@ -42,6 +43,7 @@ builder.Services.AddScoped<IClubService, ClubService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<ICompetitionService, CompetitionService>();
 builder.Services.AddScoped<IGoalService, GoalService>();
+builder.Services.AddScoped<IMaterialService, MaterialService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddOptions<AnalyticsRulesOptions>()
     .Bind(builder.Configuration.GetSection(AnalyticsRulesOptions.Section))
@@ -65,6 +67,8 @@ builder.Services.AddScoped<IValidator<SessionListQuery>, SessionListQueryValidat
 builder.Services.AddScoped<IValidator<CompetitionRequest>, CompetitionRequestValidator>();
 builder.Services.AddScoped<IValidator<CompetitionListQuery>, CompetitionListQueryValidator>();
 builder.Services.AddScoped<IValidator<GoalRequest>, GoalRequestValidator>();
+builder.Services.AddScoped<IValidator<MaterialRequest>, MaterialRequestValidator>();
+builder.Services.AddScoped<IValidator<MaterialListQuery>, MaterialListQueryValidator>();
 builder.Services.AddScoped<IValidator<AnalyticsQuery>, AnalyticsQueryValidator>();
 builder.Services.AddScoped<IValidator<AnalyticsFilterQuery>, AnalyticsFilterQueryValidator>();
 

@@ -218,6 +218,29 @@ export interface GoalRequest {
   isArchived: boolean
 }
 
+export type MaterialSource = 'YouTube' | 'Instagram' | 'TikTok' | 'Facebook' | 'Other'
+
+export type MaterialStatus = 'Saved' | 'Watched' | 'Practiced' | 'Mastered'
+
+export interface MaterialDto {
+  id: number
+  title: string
+  url: string
+  // Detected by the server from the URL host
+  source: MaterialSource
+  categoryId: number | null
+  status: MaterialStatus
+  notes: string | null
+}
+
+export interface MaterialRequest {
+  title: string
+  url: string
+  categoryId: number | null
+  status: MaterialStatus
+  notes: string | null
+}
+
 export interface LookupsDto {
   disciplines: DisciplineDto[]
   characters: TrainingCharacterDto[]

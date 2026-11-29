@@ -93,9 +93,10 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 ## Phase 6: Remaining modules and polish
 
-**T17 Materials library** [01 §4.9, 02 §8, 04 §4.7] (MUST)
+**T17 Materials library** [01 §4.9, 02 §8, 04 §4.7] (MUST, done)
 - Source detection with unit tests (including subdomains such as `www.`, `m.`, `vm.tiktok.com`, `fb.watch`), CRUD, status quick change, filters.
 - Demo data: the demo seeder also creates a few sample materials for the demo user (D-47).
+- Also done here (D-51): list newest first, `400` for an unknown category filter, URL rules (absolute `http` or `https`, 500 characters), source detected again on `PUT`, `PATCH` returning the material, filters as two selects, Edit and Delete material in one dialog, 8 demo materials.
 
 **T18 Body measurements** [01 §4.10, 02 §9, 04 §4.8] (MUST)
 - CRUD with unique date rule, chart.

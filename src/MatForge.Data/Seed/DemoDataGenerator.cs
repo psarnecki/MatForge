@@ -5,7 +5,7 @@ using MatForge.Data.Enums;
 namespace MatForge.Data.Seed;
 
 public record DemoData(List<Club> Clubs, List<UserBelt> Belts, List<TrainingSession> Sessions, List<Competition> Competitions,
-    List<Goal> Goals);
+    List<Goal> Goals, List<Material> Materials);
 
 // Five years of a competitive grappler's training, aligned to the week of the end date
 public static class DemoDataGenerator
@@ -69,7 +69,38 @@ public static class DemoDataGenerator
             }
         ];
 
-        return new DemoData(clubs, [belt], sessions, competitions, goals);
+        return new DemoData(clubs, [belt], sessions, competitions, goals, Materials(dictionary));
+    }
+
+    // Sample links on each source's real host, hardcoded because source detection lives in the Application layer
+    private static List<Material> Materials(DemoDictionary dictionary)
+    {
+        Material Sample(string title, string url, MaterialSource source, string? category, MaterialStatus status, string? notes = null) =>
+            new()
+            {
+                Title = title, Url = url, Source = source, Status = status, Notes = notes,
+                CategoryId = category == null ? null : dictionary.MaterialCategories[category]
+            };
+
+        return
+        [
+            Sample("Rear naked choke finishing details", "https://www.youtube.com/watch?v=demoRncGrip",
+                MaterialSource.YouTube, "submissions", MaterialStatus.Mastered, "Hide the choking hand behind the head."),
+            Sample("Armbar chain from closed guard", "https://youtu.be/demoGuardArm",
+                MaterialSource.YouTube, "guard", MaterialStatus.Practiced),
+            Sample("Knee cut pass against half guard", "https://www.instagram.com/p/demo-knee-cut/",
+                MaterialSource.Instagram, "guard_passing", MaterialStatus.Watched),
+            Sample("Single leg finishes after the shot", "https://www.tiktok.com/@demo.grappler/video/1000000001",
+                MaterialSource.TikTok, "takedowns", MaterialStatus.Saved),
+            Sample("Taking the back after a sprawl", "https://vm.tiktok.com/demo-sprawl/",
+                MaterialSource.TikTok, "transitions_scrambles", MaterialStatus.Watched),
+            Sample("Mount escape fundamentals", "https://www.facebook.com/watch/?v=1000000002",
+                MaterialSource.Facebook, "escapes", MaterialStatus.Practiced),
+            Sample("Heel hook defense in the saddle", "https://fb.watch/demo-saddle/",
+                MaterialSource.Facebook, "defense", MaterialStatus.Saved, "Clear the knee line before turning."),
+            Sample("Leg lock safety for beginners", "https://example.org/demo/leg-lock-safety",
+                MaterialSource.Other, null, MaterialStatus.Saved)
+        ];
     }
 
     private const int RoundTarget = 100;

@@ -21,7 +21,7 @@ export class ApiError extends Error {
 }
 
 interface ApiFetchOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   // Login answers a wrong password with 401 too, which must show an error instead of redirecting
   redirectOn401?: boolean

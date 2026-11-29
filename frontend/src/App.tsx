@@ -9,6 +9,7 @@ import { RequireAuth } from './features/auth/RequireAuth'
 import { CompetitionFormPage } from './features/competitions/CompetitionFormPage'
 import { CompetitionsPage } from './features/competitions/CompetitionsPage'
 import { GoalsPage } from './features/goals/GoalsPage'
+import { LibraryPage } from './features/materials/LibraryPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { SessionFormPage } from './features/sessions/SessionFormPage'
 import { TrainingPage } from './features/sessions/TrainingPage'
@@ -31,7 +32,7 @@ export default function App() {
               <Route path="competitions/new" element={<CompetitionFormPage />} />
               <Route path="competitions/:id" element={<CompetitionFormPage />} />
               <Route path="goals" element={<GoalsPage />} />
-              <Route path="library" element={<Placeholder title={texts.nav.library} />} />
+              <Route path="library" element={<LibraryPage />} />
               <Route path="body" element={<Placeholder title={texts.nav.body} />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
