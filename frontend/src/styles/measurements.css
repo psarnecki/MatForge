@@ -87,13 +87,6 @@
   margin: 0;
 }
 
-.measurements-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
 @media (max-width: 575px) {
   /* Keeps the end of the page visible above the bar */
   .measurements-page {
@@ -112,14 +105,6 @@
   }
 
   .measurements-actions .button {
-    width: 100%;
-  }
-
-  .measurements-dialog-actions {
-    flex-direction: column-reverse;
-  }
-
-  .measurements-dialog-actions .button {
     width: 100%;
   }
 

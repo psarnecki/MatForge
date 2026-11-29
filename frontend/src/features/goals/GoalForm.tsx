@@ -180,9 +180,9 @@ export function GoalForm({ initialValues, competitions, goalId, onSaved, onDelet
           {formError}
         </p>
       )}
-      <div className="goals-dialog-actions">
+      <div className="dialog-actions">
         {onDelete && (
-          <Button variant="secondary" disabled={saving !== null} onClick={onDelete}>
+          <Button variant="danger" disabled={saving !== null} onClick={onDelete}>
             {texts.goals.deleteGoal}
           </Button>
         )}

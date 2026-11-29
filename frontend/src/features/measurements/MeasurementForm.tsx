@@ -87,9 +87,9 @@ export function MeasurementForm({ initialValues, measurementId, onSaved, onDelet
           {formError}
         </p>
       )}
-      <div className="measurements-dialog-actions">
+      <div className="dialog-actions">
         {onDelete && (
-          <Button variant="secondary" disabled={saving} onClick={onDelete}>
+          <Button variant="danger" disabled={saving} onClick={onDelete}>
             {texts.body.deleteMeasurement}
           </Button>
         )}

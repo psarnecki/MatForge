@@ -162,13 +162,6 @@
   border-color: var(--brand);
 }
 
-.materials-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
 /* One line per material from 768 px */
 @media (min-width: 768px) {
   .materials-row {
@@ -219,13 +212,5 @@
 
   .materials-filters .field {
     width: auto;
-  }
-
-  .materials-dialog-actions {
-    flex-direction: column-reverse;
-  }
-
-  .materials-dialog-actions .button {
-    width: 100%;
   }
 }
