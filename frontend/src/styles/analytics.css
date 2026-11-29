@@ -131,6 +131,13 @@
   margin: 32px 0 12px;
 }
 
+/* Sits under the Overview heading */
+.analytics-filter-note {
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 .analytics-note {
   margin-top: 32px;
   color: var(--text-muted);
@@ -246,6 +253,10 @@
   font-size: 14px;
 }
 
+.analytics-record-wins b {
+  color: var(--win);
+}
+
 .analytics-record-losses b {
   color: var(--brand);
 }
@@ -339,6 +350,10 @@
 
 .analytics-methods {
   margin-top: 32px;
+}
+
+.analytics-timeline-toggle {
+  margin-top: 16px;
 }
 
 .analytics-timeline {
@@ -474,8 +489,13 @@
   color: var(--text-muted);
 }
 
-.analytics-columns ~ .analytics-insights {
+/* Trend and info side by side, a single list takes the full width */
+.analytics-insights-more {
   margin-top: 32px;
+}
+
+.analytics-insights-more > :only-child {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 767px) {
@@ -496,6 +516,16 @@
 
   .analytics-finishes + .analytics-finishes {
     margin-top: 8px;
+  }
+}
+
+/* Name and numbers on one line, the bar under them, below 992 px the names have no room beside the bar */
+@media (max-width: 991px) {
+  .analytics-bar-row {
+    grid-template-areas:
+      'name count share'
+      'bar bar bar';
+    grid-template-columns: minmax(0, 1fr) 48px 56px;
   }
 }
 
@@ -561,14 +591,6 @@
     font-size: 28px;
   }
 
-  /* Name and numbers on one line, the bar under them */
-  .analytics-bar-row {
-    grid-template-areas:
-      'name count share'
-      'bar bar bar';
-    grid-template-columns: minmax(0, 1fr) 48px 56px;
-  }
-
   .analytics-tabs {
     display: block;
     margin-top: 24px;
@@ -607,6 +629,10 @@
 
   .analytics-timeline-list {
     display: block;
+  }
+
+  .analytics-timeline-toggle {
+    width: 100%;
   }
 
   .analytics-record {

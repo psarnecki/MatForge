@@ -5,10 +5,11 @@ import { toBarRows } from './chartData'
 import { OverviewTotals } from './OverviewTotals'
 import { WeeklyChart } from './WeeklyChart'
 
-export function OverviewSection({ overview }: { overview: OverviewDto }) {
+export function OverviewSection({ overview, filtered }: { overview: OverviewDto; filtered: boolean }) {
   return (
     <section className="analytics-section" aria-labelledby="analytics-overview">
       <h2 id="analytics-overview">{texts.dashboard.overview}</h2>
+      {filtered && <p className="analytics-filter-note">{texts.dashboard.overviewUnfiltered}</p>}
       <OverviewTotals overview={overview} />
       <h3 className="analytics-subheading">{texts.dashboard.sessionsByWeek}</h3>
       <WeeklyChart weekly={overview.weekly} />

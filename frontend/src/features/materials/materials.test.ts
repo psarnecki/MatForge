@@ -7,6 +7,7 @@ import {
   materialStatuses,
   materialsPath,
   newMaterialValues,
+  notesPreview,
   readMaterialErrors,
   statusFilterOptions,
   toMaterialRequest,
@@ -171,5 +172,17 @@ describe('categoryName', () => {
   test('shows the no-category text without a category or for an unknown id', () => {
     assert.equal(categoryName(categories, null), 'No category')
     assert.equal(categoryName(categories, 99), 'No category')
+  })
+})
+
+describe('notesPreview', () => {
+  test('takes the first line with text', () => {
+    assert.equal(notesPreview('Keep the knee low'), 'Keep the knee low')
+    assert.equal(notesPreview('\n  Keep the knee low  \r\nThen switch hips'), 'Keep the knee low')
+  })
+
+  test('is null without notes or with only blank lines', () => {
+    assert.equal(notesPreview(null), null)
+    assert.equal(notesPreview(' \n \n'), null)
   })
 })

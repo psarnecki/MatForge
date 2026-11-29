@@ -102,7 +102,7 @@ export function RoundEditor({ lookups, disciplineId, round, errors, onChange, on
         />
       </div>
 
-      <div className="sessions-sheet-actions">
+      <div className="dialog-actions dialog-actions-row">
         <Button variant="danger" onClick={onRemove}>
           {texts.sessions.removeRound}
         </Button>

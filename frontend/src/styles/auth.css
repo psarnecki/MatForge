@@ -30,6 +30,26 @@
   margin-top: 8px;
 }
 
+.auth-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-check-met {
+  color: var(--win);
+}
+
+.auth-check-mark {
+  flex: none;
+}
+
 .auth-error {
   color: var(--brand-text);
 }

@@ -103,12 +103,13 @@ Work in order. Each task is a small, testable increment with its own Definition 
 - Demo data: the demo seeder also creates a few sample measurements for the demo user (D-47).
 - Also done here (D-52): `400` for a date after today and for more decimals than a column holds, optional `from`/`to` filters with the competitions rules, chart lines that leave out entries without the shown value, a table of entries at every width with edit and delete in one dialog, 13 demo measurements, `ChartTooltip` shared; known limitation: one entry per day.
 
-**T19 Mobile and design polish** [04] (MUST)
+**T19 Mobile and design polish** [04] (MUST, done)
 - Review every screen at 360, 390, 768, and 1440 px against `docs/design/` and the "do not do this" list; keyboard focus; contrast check; `prefers-reduced-motion`.
 - Register form: replace the one-line password hint with a live checklist under the password field, five short items (6+ characters, an uppercase letter, a lowercase letter, a digit, a symbol) that are ticked while the user types. The rules match the server's Identity password settings, which stay the real validation. Texts in `texts.ts`.
 - Review editing patterns: consider inline edit instead of a dialog for single-field lists (for example renaming a club). If both patterns are used, follow one rule: single-field list items are edited inline, forms with several fields use a dialog.
 - Month picker: on desktop consider anchoring the picker as a small panel directly under the month title (closing on outside click and Escape) instead of a centred dialog; keep the centred dialog on phone.
 - Accept: no horizontal scrolling at 360 px.
+- Also done here (D-53): the review at four widths with the 992 px threshold for library rows, goal rows, and bar lists; the live password list; shared dialog button rules with red outlined Delete and Remove; the dashboard timeline newest first with Show all; Upcoming on the Competitions page, the Overview filter note, the body chart value axis, the library notes preview, and other small fixes. Editing stays in dialogs (no inline editing) and the month picker stays a centred dialog; future extensions in `08-optional.md` §11.
 
 ## Phase 7: Hardening and documentation
 

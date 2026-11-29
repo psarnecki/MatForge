@@ -6,6 +6,7 @@ import { Field } from '../../components/Field'
 import { useToast } from '../../components/useToast'
 import { texts } from '../../texts'
 import type { RegisterRequest, UpdateProfileRequest } from '../../types'
+import { passwordChecks, passwordRules } from './passwordChecks'
 import { registerErrors, type RegisterErrors } from './registerErrors'
 
 const nameMaxLength = 100
@@ -21,6 +22,7 @@ export function RegisterPage() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
   const showToast = useToast()
+  const checks = passwordChecks(password)
 
   // Register, log in, then save the names (Identity's register takes only email and password)
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -79,7 +81,18 @@ export function RegisterPage() {
             type="password"
             value={password}
             onChange={setPassword}
-            hint={texts.auth.passwordHint}
+            hint={
+              // Updates while typing, server errors still show below
+              <ul className="auth-checks">
+                {passwordRules.map((rule) => (
+                  <li key={rule} className={checks[rule] ? 'auth-check-met' : undefined}>
+                    <CheckMark met={checks[rule]} />
+                    {texts.auth.passwordRules[rule]}
+                    {checks[rule] && <span className="visually-hidden"> {texts.auth.passwordRuleMet}</span>}
+                  </li>
+                ))}
+              </ul>
+            }
             error={errors.password}
             autoComplete="new-password"
             required
@@ -122,5 +135,18 @@ export function RegisterPage() {
         </p>
       </main>
     </>
+  )
+}
+
+// A tick for a met rule, a small dot for a missing one
+function CheckMark({ met }: { met: boolean }) {
+  return (
+    <svg className="auth-check-mark" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      {met ? (
+        <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" />
+      ) : (
+        <circle cx="8" cy="8" r="2.5" fill="currentColor" />
+      )}
+    </svg>
   )
 }

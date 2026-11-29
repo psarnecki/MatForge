@@ -191,6 +191,11 @@ describe('goalValueText', () => {
   test('shows the days to the competition for a prep goal without a target', () => {
     assert.equal(goalValueText(prep({ targetValue: null, progress: null })), '28 days')
     assert.equal(goalValueText(prep({ targetValue: null, progress: null, daysRemaining: 1 })), '1 day')
+    assert.equal(goalValueText(prep({ targetValue: null, progress: null, daysRemaining: 0 })), 'Today')
+  })
+
+  test('shows no value for a prep goal without a target after the competition', () => {
+    assert.equal(goalValueText(prep({ targetValue: null, progress: null, daysRemaining: 0, state: 'Achieved' })), '')
   })
 })
 
@@ -261,12 +266,12 @@ describe('goalSubtitle', () => {
   })
 
   test('names the competition of a prep goal', () => {
-    assert.equal(goalSubtitle(prep({}), competition, today), 'Competition prep, Poznań No-Gi Open, 26 Dec')
+    assert.equal(goalSubtitle(prep({}), competition, today), 'Competition preparation, Poznań No-Gi Open, 26 Dec')
     assert.equal(
       goalSubtitle(prep({}), { ...competition, date: '2027-02-06' }, today),
-      'Competition prep, Poznań No-Gi Open, 6 Feb 2027',
+      'Competition preparation, Poznań No-Gi Open, 6 Feb 2027',
     )
-    assert.equal(goalSubtitle(prep({}), undefined, today), 'Competition prep')
+    assert.equal(goalSubtitle(prep({}), undefined, today), 'Competition preparation')
   })
 
   test('shows the dates a manual goal has', () => {

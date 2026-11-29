@@ -40,7 +40,7 @@ export function DeleteClubForm({ club, onCancel, onDeleted }: DeleteClubFormProp
           {conflict}
         </p>
       )}
-      <div className="profile-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>

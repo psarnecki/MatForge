@@ -48,8 +48,12 @@ export function InsightsSection({ insights, error, days }: InsightsSectionProps)
               <InsightList title={texts.dashboard.strengths} lines={groups.strengths} tone="strength" />
               <InsightList title={texts.dashboard.weaknesses} lines={groups.weaknesses} tone="weakness" />
             </div>
-            {groups.trends.length > 0 && <InsightList title={texts.dashboard.trend} lines={groups.trends} />}
-            {groups.info.length > 0 && <InsightList title={texts.dashboard.info} lines={groups.info} />}
+            {(groups.trends.length > 0 || groups.info.length > 0) && (
+              <div className="analytics-columns analytics-insights-more">
+                {groups.trends.length > 0 && <InsightList title={texts.dashboard.trend} lines={groups.trends} />}
+                {groups.info.length > 0 && <InsightList title={texts.dashboard.info} lines={groups.info} />}
+              </div>
+            )}
           </>
         )}
       </>

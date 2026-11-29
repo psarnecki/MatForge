@@ -108,13 +108,6 @@
   width: 100%;
 }
 
-.profile-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  width: 100%;
-}
-
 @media (max-width: 575px) {
   .profile-names {
     grid-template-columns: 1fr;

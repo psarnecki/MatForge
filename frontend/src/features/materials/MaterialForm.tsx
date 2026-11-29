@@ -108,9 +108,9 @@ export function MaterialForm({ initialValues, categories, materialId, onSaved, o
           {formError}
         </p>
       )}
-      <div className="materials-dialog-actions">
+      <div className="dialog-actions">
         {onDelete && (
-          <Button variant="secondary" disabled={saving} onClick={onDelete}>
+          <Button variant="danger" disabled={saving} onClick={onDelete}>
             {texts.library.deleteMaterial}
           </Button>
         )}

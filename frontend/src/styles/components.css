@@ -198,6 +198,37 @@
   }
 }
 
+/* Dialog and sheet buttons on the right with the main one last, a destructive first button on the left */
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.dialog-actions > .button-danger:first-child {
+  margin-right: auto;
+}
+
+/* On phone the main button takes the first row and the others share the row below */
+@media (max-width: 575px) {
+  .dialog-actions > .button {
+    flex: 1;
+  }
+
+  .dialog-actions > .button-primary {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  /* Remove and Done stay side by side in the round and fight sheets */
+  .dialog-actions-row > .button-primary {
+    order: 0;
+    flex-basis: 0;
+  }
+}
+
 /* Toast */
 /* Fixed just below the top bar (64 px, 56 px on phone), so it stays visible while the page scrolls */
 .toast-region {

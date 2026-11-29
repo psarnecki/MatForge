@@ -1,11 +1,12 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 
 interface FieldProps {
   label: string
   value: string
   onChange: (value: string) => void
   type?: 'text' | 'email' | 'password' | 'number' | 'date'
-  hint?: string
+  // Text or a list, such as the password rules
+  hint?: ReactNode
   error?: string
   autoComplete?: string
   required?: boolean
@@ -33,9 +34,9 @@ export function Field({ label, value, onChange, type = 'text', hint, error, auto
         aria-describedby={describedBy || undefined}
       />
       {hint && (
-        <p id={hintId} className="field-hint">
+        <div id={hintId} className="field-hint">
           {hint}
-        </p>
+        </div>
       )}
       {error && (
         <p id={errorId} className="field-error">

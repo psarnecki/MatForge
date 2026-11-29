@@ -130,6 +130,44 @@ export function chartAxis(points: MeasurementChartPoint[]): MeasurementChartAxis
   return { domain: [start.getTime(), end], ticks }
 }
 
+export interface MeasurementValueAxis {
+  domain: [number, number]
+  ticks: number[]
+  // Decimal places of the step, so all tick labels use the same precision
+  decimals: number
+}
+
+// Ticks on round numbers (step 0.1, 0.2, 0.5, 1, 2, 5, 10 ...) about four steps apart, a single value gets one step on both sides
+export function valueAxis(values: number[]): MeasurementValueAxis {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const single = min === max
+  const step = niceStep(single ? Math.abs(min) / 100 : (max - min) / 4)
+  const decimals = Math.max(0, -Math.floor(Math.log10(step)))
+  const first = Math.floor(round(min / step, 6)) - (single ? 1 : 0)
+  const last = Math.ceil(round(max / step, 6)) + (single ? 1 : 0)
+  const ticks: number[] = []
+  for (let index = first; index <= last; index++) {
+    ticks.push(round(index * step, decimals))
+  }
+  return { domain: [ticks[0], ticks[ticks.length - 1]], ticks, decimals }
+}
+
+// The smallest of 1, 2, 5 times a power of ten that is not below the rough step, at least 0.1
+function niceStep(rough: number): number {
+  if (rough <= 0.1) {
+    return 0.1
+  }
+  const power = 10 ** Math.floor(Math.log10(rough))
+  const factor = [1, 2, 5, 10].find((item) => item * power >= round(rough, 6))!
+  return round(factor * power, 6)
+}
+
+// Removes floating point noise such as 0.30000000000000004
+function round(value: number, decimals: number): number {
+  return Number(value.toFixed(decimals))
+}
+
 // Entries without a value for the measure are left out, so the line joins the measured points
 export function chartPoints(measurements: MeasurementDto[], measure: Measure): MeasurementChartPoint[] {
   return measurements.flatMap((measurement) => {

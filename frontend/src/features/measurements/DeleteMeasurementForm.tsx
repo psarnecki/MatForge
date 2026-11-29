@@ -30,7 +30,7 @@ export function DeleteMeasurementForm({ measurement, onCancel, onDeleted }: Dele
   return (
     <div className="measurements-form">
       <p>{texts.body.deleteMeasurementQuestion(parseIsoDate(measurement.date)!)}</p>
-      <div className="measurements-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>

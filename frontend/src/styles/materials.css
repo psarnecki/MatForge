@@ -52,8 +52,12 @@
   border-top: 1px solid var(--line);
 }
 
-.materials-title {
+.materials-main {
   grid-area: title;
+  min-width: 0;
+}
+
+.materials-title {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 600;
@@ -67,6 +71,16 @@
 
 .materials-title a:hover {
   text-decoration: underline;
+}
+
+/* One line, the full notes are in the edit dialog */
+.materials-preview {
+  margin: 0 0 4px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .materials-source {
@@ -115,15 +129,11 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-muted);
+  color: var(--brand-text);
   font: inherit;
   font-size: 14px;
-  text-decoration: underline;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.materials-edit:hover {
-  color: var(--text);
 }
 
 .materials-form {
@@ -152,22 +162,16 @@
   border-color: var(--brand);
 }
 
-.materials-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-/* One line per material from 768 px */
-@media (min-width: 768px) {
+/* One line per material from 992 px, narrower screens keep the stacked rows */
+@media (min-width: 992px) {
   .materials-row {
     grid-template-areas: 'title source category status edit';
     grid-template-columns: minmax(0, 1fr) 140px 200px 150px auto;
     gap: 24px;
   }
 
-  .materials-title {
+  .materials-title,
+  .materials-preview {
     margin: 0;
   }
 }
@@ -208,13 +212,5 @@
 
   .materials-filters .field {
     width: auto;
-  }
-
-  .materials-dialog-actions {
-    flex-direction: column-reverse;
-  }
-
-  .materials-dialog-actions .button {
-    width: 100%;
   }
 }

@@ -5,7 +5,7 @@ import { SegmentedControl } from '../../components/SegmentedControl'
 import { parseIsoDate } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { MeasurementDto } from '../../types'
-import { chartAxis, chartPoints, measures, type Measure, type MeasurementChartPoint } from './measurements'
+import { chartAxis, chartPoints, measures, valueAxis, type Measure, type MeasurementChartPoint } from './measurements'
 
 const axisTick = { fill: 'var(--text-muted)', fontSize: 12 }
 
@@ -33,6 +33,7 @@ export function MeasurementChart({ measurements }: { measurements: MeasurementDt
 
 function Chart({ points, measure }: { points: MeasurementChartPoint[]; measure: Measure }) {
   const axis = chartAxis(points)
+  const values = valueAxis(points.map((point) => point.value))
 
   return (
     <div className="measurements-chart">
@@ -51,7 +52,9 @@ function Chart({ points, measure }: { points: MeasurementChartPoint[]; measure: 
             minTickGap={16}
           />
           <YAxis
-            domain={['auto', 'auto']}
+            domain={values.domain}
+            ticks={values.ticks}
+            tickFormatter={(value: number) => value.toFixed(values.decimals)}
             width={48}
             tick={axisTick}
             tickLine={false}

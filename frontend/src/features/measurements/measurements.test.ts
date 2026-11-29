@@ -10,6 +10,7 @@ import {
   readMeasurementErrors,
   toMeasurementRequest,
   toMeasurementValues,
+  valueAxis,
 } from './measurements.ts'
 
 const full: MeasurementDto = { id: 1, date: '2026-10-05', weightKg: 81.25, heightCm: 181, bodyFatPercent: 18.5 }
@@ -152,5 +153,33 @@ describe('chartAxis', () => {
     const axis = chartAxis(chartPoints([fatOnly], 'bodyFatPercent'))
     assert.deepEqual(axis.domain, [time('2026-11-16'), time('2026-12-14')])
     assert.deepEqual(axis.ticks, [time('2026-12-01')])
+  })
+})
+
+describe('valueAxis', () => {
+  test('puts ticks on whole numbers around the values', () => {
+    assert.deepEqual(valueAxis([84.6, 81.2, 83.7]), { domain: [81, 85], ticks: [81, 82, 83, 84, 85], decimals: 0 })
+  })
+
+  test('uses steps of 2, 5 and 10 for wider ranges', () => {
+    assert.deepEqual(valueAxis([180, 186]).ticks, [180, 182, 184, 186])
+    assert.deepEqual(valueAxis([5.5, 19.6]).ticks, [5, 10, 15, 20])
+    assert.deepEqual(valueAxis([60, 95]).ticks, [60, 70, 80, 90, 100])
+  })
+
+  test('uses decimal steps for narrow ranges without floating point noise', () => {
+    assert.deepEqual(valueAxis([18.1, 18.9]), { domain: [18, 19], ticks: [18, 18.2, 18.4, 18.6, 18.8, 19], decimals: 1 })
+    assert.deepEqual(valueAxis([81.2, 81.25]), { domain: [81.2, 81.3], ticks: [81.2, 81.3], decimals: 1 })
+  })
+
+  test('keeps a value on a tick as the end of the axis', () => {
+    assert.deepEqual(valueAxis([80, 84]).domain, [80, 84])
+  })
+
+  test('gives a single value one step on both sides', () => {
+    assert.deepEqual(valueAxis([82.3]).ticks, [81, 82, 83, 84])
+    assert.deepEqual(valueAxis([82]).ticks, [81, 82, 83])
+    assert.deepEqual(valueAxis([18.5]), { domain: [18.2, 18.8], ticks: [18.2, 18.4, 18.6, 18.8], decimals: 1 })
+    assert.deepEqual(valueAxis([181]).ticks, [178, 180, 182, 184])
   })
 })

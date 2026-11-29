@@ -38,7 +38,17 @@ export function MeasurementList({ measurements, onEdit }: MeasurementListProps) 
                 </button>
               </th>
               {measures.map((measure) => (
-                <td key={measure}>{measureText(measurement, measure)}</td>
+                <td key={measure}>
+                  {/* Screen readers say "Not recorded" instead of "dash" */}
+                  {measurement[measure] === null ? (
+                    <>
+                      <span aria-hidden="true">{texts.body.noValue}</span>
+                      <span className="visually-hidden">{texts.body.notRecorded}</span>
+                    </>
+                  ) : (
+                    measureText(measurement, measure)
+                  )}
+                </td>
               ))}
             </tr>
           )

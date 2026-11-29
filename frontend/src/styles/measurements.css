@@ -87,13 +87,6 @@
   margin: 0;
 }
 
-.measurements-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
 @media (max-width: 575px) {
   /* Keeps the end of the page visible above the bar */
   .measurements-page {
@@ -115,17 +108,21 @@
     width: 100%;
   }
 
-  .measurements-dialog-actions {
-    flex-direction: column-reverse;
-  }
-
-  .measurements-dialog-actions .button {
-    width: 100%;
-  }
-
   .measurements-table th,
   .measurements-table td {
     padding-right: 8px;
     font-size: 14px;
+  }
+}
+
+/* Measure toggle as wide as its labels from 576 px */
+@media (min-width: 576px) {
+  .measurements-chart-section .segments {
+    width: fit-content;
+  }
+
+  .measurements-chart-section .segments button {
+    padding: 0 16px;
+    white-space: nowrap;
   }
 }

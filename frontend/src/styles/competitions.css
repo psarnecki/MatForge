@@ -75,6 +75,13 @@
   text-decoration: underline;
 }
 
+.competitions-upcoming {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .competitions-list {
   display: none;
   margin: 0;
@@ -283,12 +290,6 @@
   white-space: pre-line;
 }
 
-.competitions-sheet-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .competitions-notes {
   display: block;
   width: 100%;
@@ -301,23 +302,21 @@
   resize: vertical;
 }
 
-/* Save on the left and Delete on the right, on mobile Save moves to the bottom bar */
+/* Delete on the left and Save on the right, on mobile Save moves to the bottom bar */
 .competitions-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
+}
+
+.competitions-actions > .button {
+  margin-right: auto;
 }
 
 .competitions-dialog {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.competitions-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
 }
 
 @media (max-width: 575px) {
@@ -345,10 +344,6 @@
   .competitions-actions > .button {
     width: 100%;
     margin-top: 8px;
-  }
-
-  .competitions-sheet-actions .button {
-    flex: 1;
   }
 
   .competitions-bar {

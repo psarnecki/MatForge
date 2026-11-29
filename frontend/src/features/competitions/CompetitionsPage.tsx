@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { apiFetch, errorMessage } from '../../api/apiFetch'
 import { useLookups } from '../../api/useLookups'
 import { PlaceText } from '../../components/PlaceText'
-import { parseIsoDate } from '../../lib/dates'
+import { parseIsoDate, todayIso } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { CompetitionSummaryDto, LookupsDto } from '../../types'
 
@@ -32,6 +32,7 @@ export function CompetitionsPage() {
   }, [])
 
   const error = loadError ?? lookupsError
+  const today = todayIso()
   const date = (iso: string) => texts.competitions.shortDate(parseIsoDate(iso)!)
   const record = (competition: CompetitionSummaryDto) =>
     competition.fightsCount > 0 && (
@@ -41,6 +42,14 @@ export function CompetitionsPage() {
       >
         {texts.competitions.recordText(competition.wins, competition.losses, competition.draws)}
       </span>
+    )
+  // The competition day itself is not upcoming
+  const upcoming = (competition: CompetitionSummaryDto) =>
+    competition.date > today && (
+      <>
+        {' '}
+        <span className="competitions-upcoming">{texts.competitions.upcoming}</span>
+      </>
     )
 
   return (
@@ -79,6 +88,7 @@ export function CompetitionsPage() {
                       <Link to={`/competitions/${competition.id}`} className="competitions-name">
                         {competition.name}
                       </Link>
+                      {upcoming(competition)}
                       <span className="competitions-muted competitions-meta">{disciplineText(competition, lookups)}</span>
                     </td>
                     <td>
@@ -94,7 +104,10 @@ export function CompetitionsPage() {
                 <li key={competition.id}>
                   <Link to={`/competitions/${competition.id}`} className="competitions-item">
                     <span>
-                      <strong>{competition.name}</strong>
+                      <strong>
+                        {competition.name}
+                        {upcoming(competition)}
+                      </strong>
                       <span className="competitions-muted competitions-meta">
                         {[date(competition.date), disciplineText(competition, lookups)].join(', ')}
                       </span>

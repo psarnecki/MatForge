@@ -3,7 +3,7 @@ import { apiFetch, errorMessage } from '../../api/apiFetch'
 import { useToast } from '../../components/useToast'
 import { texts } from '../../texts'
 import type { LookupItemDto, MaterialDto, MaterialStatus } from '../../types'
-import { categoryName, materialStatuses } from './materials'
+import { categoryName, materialStatuses, notesPreview } from './materials'
 import { SourceIcon } from './SourceIcon'
 
 interface MaterialRowProps {
@@ -19,6 +19,7 @@ export function MaterialRow({ material, categories, onChanged, onEdit }: Materia
   const [serverStatus, setServerStatus] = useState(material.status)
   const [saving, setSaving] = useState(false)
   const showToast = useToast()
+  const preview = notesPreview(material.notes)
 
   // Takes the new status from a reloaded list without remounting the row, so the select keeps its focus
   if (material.status !== serverStatus) {
@@ -44,11 +45,14 @@ export function MaterialRow({ material, categories, onChanged, onEdit }: Materia
 
   return (
     <li className="materials-row">
-      <p className="materials-title">
-        <a href={material.url} target="_blank" rel="noopener noreferrer">
-          {material.title}
-        </a>
-      </p>
+      <div className="materials-main">
+        <p className="materials-title">
+          <a href={material.url} target="_blank" rel="noopener noreferrer">
+            {material.title}
+          </a>
+        </p>
+        {preview && <p className="materials-preview">{preview}</p>}
+      </div>
       <p className="materials-source">
         <SourceIcon source={material.source} />
         {texts.library.sources[material.source]}

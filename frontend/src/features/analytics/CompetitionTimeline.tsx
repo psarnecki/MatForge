@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { PlaceText } from '../../components/PlaceText'
 import { parseIsoDate } from '../../lib/dates'
 import { texts } from '../../texts'
 import type { TimelineItemDto } from '../../types'
-import { timelineDraws } from './competitionData'
+import { timelineDraws, timelineLimit, visibleTimeline } from './competitionData'
 
-// Table on larger screens and stacked rows on phone, oldest first as returned
+// Table on larger screens and stacked rows on phone, newest first
 export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] }) {
+  const [expanded, setExpanded] = useState(false)
+  const items = visibleTimeline(timeline, expanded)
   const date = (iso: string) => texts.competitions.shortDate(parseIsoDate(iso)!)
   const record = (item: TimelineItemDto) =>
     item.fights > 0 && (
@@ -31,7 +34,7 @@ export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] 
           </tr>
         </thead>
         <tbody>
-          {timeline.map((item) => (
+          {items.map((item) => (
             <tr key={item.competitionId}>
               <td>
                 <Link to={`/competitions/${item.competitionId}`} className="analytics-timeline-name">
@@ -49,7 +52,7 @@ export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] 
         </tbody>
       </table>
       <ul className="analytics-timeline-list">
-        {timeline.map((item) => (
+        {items.map((item) => (
           <li key={item.competitionId}>
             <Link to={`/competitions/${item.competitionId}`} className="analytics-timeline-item">
               <span>
@@ -64,6 +67,17 @@ export function CompetitionTimeline({ timeline }: { timeline: TimelineItemDto[] 
           </li>
         ))}
       </ul>
+      {/* After the rows, so the older rows open above the button */}
+      {timeline.length > timelineLimit && (
+        <button
+          type="button"
+          className="button button-secondary analytics-timeline-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? texts.dashboard.showLatestCompetitions(timelineLimit) : texts.dashboard.showAllCompetitions(timeline.length)}
+        </button>
+      )}
     </>
   )
 }

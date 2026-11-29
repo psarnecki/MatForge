@@ -43,3 +43,15 @@ Not part of the MVP. Do these only after all MUST tasks (T01-T22) are finished a
 - The MVP logs to the console with the built-in `ILogger` (`docker compose logs app` shows it). NLog plugs in as a provider behind the same `ILogger<T>`, so no class that logs changes.
 - Add the `NLog.Web.AspNetCore` package, an `nlog.config` with a console target and a rolling file target (for example `logs/matforge-${shortdate}.log`), and `builder.Host.UseNLog()` in `Program.cs`. In Docker, map the log folder to a volume so the files survive container restarts.
 - Accept: logs appear in the console and in daily files; no logging code outside `Program.cs` changes.
+
+## 11. Ideas recorded in T19 (D-53)
+- YouTube thumbnails in the library rows.
+- A week / month switch on the weekly sessions chart, so long periods do not show hundreds of thin bars.
+- Several measurements per day (today one entry per date, D-52).
+- The month picker as a small panel anchored under the month title on desktop.
+- Inline editing for single-field items, such as renaming a club.
+- An "Upcoming" marker for future competitions in the dashboard timeline (the Competitions page has one).
+- Keep the address bar in sync when a malformed dashboard URL falls back to Last 90 days.
+- Switchable section tabs on the desktop dashboard, as on phone (optional).
+- A black and white outline Delete button on desktop that fills red on hover (one `.button-danger` rule).
+- After a failed registration, mark the unmet password rules in red in the live list (today they stay grey and the server error shows in red under the list).

@@ -15,3 +15,11 @@ export function methodRows(methods: MethodGroupDto[]): BarRow[] {
 export function timelineDraws(item: TimelineItemDto): number {
   return item.fights - item.wins - item.losses
 }
+
+export const timelineLimit = 10
+
+// Newest first (the API returns the oldest first), collapsed to the latest competitions
+export function visibleTimeline(timeline: TimelineItemDto[], expanded: boolean): TimelineItemDto[] {
+  const newestFirst = [...timeline].reverse()
+  return expanded ? newestFirst : newestFirst.slice(0, timelineLimit)
+}

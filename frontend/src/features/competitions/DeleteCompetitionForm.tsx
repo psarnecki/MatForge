@@ -42,7 +42,7 @@ export function DeleteCompetitionForm({ competition, onCancel }: DeleteCompetiti
           {conflict}
         </p>
       )}
-      <div className="competitions-dialog-actions">
+      <div className="dialog-actions">
         <Button variant="secondary" onClick={onCancel}>
           {texts.common.cancel}
         </Button>
