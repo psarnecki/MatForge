@@ -346,7 +346,7 @@ export const texts = {
     types: {
       TrainingCount: 'Training count',
       SparringRoundCount: 'Sparring rounds',
-      CompetitionPrep: 'Competition prep',
+      CompetitionPrep: 'Competition preparation',
       Manual: 'Manual goal',
     },
     // "Training count, 1-31 Oct"

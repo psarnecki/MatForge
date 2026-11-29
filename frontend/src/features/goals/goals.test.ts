@@ -261,12 +261,12 @@ describe('goalSubtitle', () => {
   })
 
   test('names the competition of a prep goal', () => {
-    assert.equal(goalSubtitle(prep({}), competition, today), 'Competition prep, Poznań No-Gi Open, 26 Dec')
+    assert.equal(goalSubtitle(prep({}), competition, today), 'Competition preparation, Poznań No-Gi Open, 26 Dec')
     assert.equal(
       goalSubtitle(prep({}), { ...competition, date: '2027-02-06' }, today),
-      'Competition prep, Poznań No-Gi Open, 6 Feb 2027',
+      'Competition preparation, Poznań No-Gi Open, 6 Feb 2027',
     )
-    assert.equal(goalSubtitle(prep({}), undefined, today), 'Competition prep')
+    assert.equal(goalSubtitle(prep({}), undefined, today), 'Competition preparation')
   })
 
   test('shows the dates a manual goal has', () => {
