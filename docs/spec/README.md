@@ -50,5 +50,5 @@
 │  ├─ MatForge.UnitTests/         pure logic (calculators, rules, validators)
 │  └─ MatForge.IntegrationTests/  whole app over HTTP and DbContext tests (seeding, isolation filter), real SQL Server (Testcontainers)
 ├─ frontend/                        Vite + React + TypeScript (src/features, src/components, src/styles, ...)
-└─ README.md                        short project description (a fuller one is optional, see `08-optional.md`)
+└─ README.md                        features, run instructions, demo account, stack with reasons, endpoints (D-54)
 ```

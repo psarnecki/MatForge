@@ -31,8 +31,8 @@ Not part of the MVP. Do these only after all MUST tasks (T01-T22) are finished a
 ## 7. Technique availability by format
 - Hide categories that a ruleset forbids (for example chokes in Sport Sambo) by linking categories to formats instead of disciplines.
 
-## 8. Fuller root README with screenshots
-- Beyond the short README of T21: requirements, stack, project structure, and screenshots in `docs/design/shots/` linked from it.
+## 8. Screenshots in the root README
+- Screenshots of the main screens in `docs/design/shots/`, linked from the root README. The stack, structure, and run instructions are already in the README since T21 (D-54).
 
 ## 9. Test code coverage report
 - Add the `coverlet.collector` package to both test projects (it is part of the default `dotnet new xunit` template, removed in T01 to keep the MVP minimal).

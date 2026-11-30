@@ -117,12 +117,10 @@ Work in order. Each task is a small, testable increment with its own Definition 
 - Fill the gaps left by the per-task tests: validation (400), not found (404), and conflicts (409) for every resource; a parameterized **isolation** test that for every endpoint proves user B cannot read, update, or delete user A's data and cannot reference A's clubs or competitions; account deletion (`DELETE /api/me`: all data gone, other users untouched).
 - Accept: all integration tests pass on a clean checkout with Docker running.
 
-**T21 Material for the thesis** (SHOULD)
-- ERD and an architecture diagram exported as images (from the Mermaid ERD in `01-domain-model.md` and the layers in `05-conventions.md`), and the list of endpoints from Swagger UI, for use in the thesis text.
-- Notes for the thesis text: where validation rules live and why (D-35: validators that query the database for `400`, services for `409`, compared with the author's VetClinic and MartialHub projects).
-- Notes for the thesis text, non-functional requirements: basic accessibility level (D-41): sufficient text contrast (4.5:1), labels on buttons for screen readers and keyboard operation are applied; no accessibility audit or certification is in scope, because the concept does not require it and time is limited.
-- A short root `README.md` (a few lines): what the project is, `docker compose up --build`, the demo login, how to run the tests, and how to set the development connection string with `dotnet user-secrets` for running the API from the IDE (D-30). A fuller README with screenshots is optional (`08-optional.md`).
-- The README says that the demo data ends on the day of the first start and how to recreate it: delete the demo account (Profile → Delete account) or run `docker compose down -v`, then start again (D-47).
+**T21 README** (SHOULD, done)
+- A short root `README.md` in English (D-54): what the project is and its main features; running with Docker Compose from a fresh clone (copy `.env.example`, `docker compose up --build`, URL and ports); the demo account, with the note that the demo data ends on the day of the first start and how to recreate it (delete the demo account or run `docker compose down -v`, then start again, D-47); a "Tech stack and why" section with one reason per technology from the decision log; a short architecture overview (layers, feature folders); running from the IDE with the connection string in `dotnet user-secrets` (D-30); running the tests; the endpoints by resource; a link to the thesis concept; a pointer to the decision log; scope and limitations.
+- Accept: a fresh clone started exactly as the README says runs the app and the demo account works; `.env` and other secrets are not tracked.
+- Changed in T21 (D-54): the task was "Material for the thesis" (ERD and architecture images, the endpoint list, notes on D-35 and D-41) plus a README of a few lines. The thesis material is now produced together with the thesis, outside the repository, and the README became a short working description with a "why this technology" section.
 
 **T22 Buffer and release** (MUST)
 - Bug fixes only. Fresh clone → `docker compose up --build` → demo works. Before the defense, build the images while online (`docker compose build`), then check the demo with the network disconnected. Tag `v1.0`.

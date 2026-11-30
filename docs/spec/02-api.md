@@ -195,6 +195,6 @@ At least one value is required (`400` on `weightKg`); a date after today and a v
 ## 11. Security notes (also material for the thesis)
 
 - Passwords are hashed by Identity. Lockout is enabled with default settings.
-- Cookies are HttpOnly; the API is same-origin and accepts JSON only, with `SameSite=Lax`. A dedicated anti-forgery token is out of scope; documented as a known limitation.
+- Cookies are HttpOnly; the API is same-origin and accepts JSON only, with `SameSite=Lax`. A dedicated anti-forgery token is out of scope; documented as a known limitation. The risk is accepted because `SameSite=Lax`, the single origin (D-16) without CORS, and JSON-only requests already limit it, and the app runs only locally (D-22).
 - Every query is filtered by the current user (global query filter) and verified by isolation tests.
 - No secrets in Git: SQL password and other settings come from `.env`.
