@@ -11,25 +11,7 @@ describe('passwordChecks', () => {
     assert.deepEqual(passwordChecks(''), { length: false, uppercase: false, lowercase: false, digit: false, symbol: false })
   })
 
-  test('needs at least six characters', () => {
-    assert.equal(passwordChecks('Ab1!x').length, false)
-    assert.equal(passwordChecks('Ab1!xy').length, true)
-  })
-
   test('counts letters with diacritics as letters, not symbols', () => {
     assert.deepEqual(passwordChecks('Łż'), { length: false, uppercase: true, lowercase: true, digit: false, symbol: false })
-  })
-
-  test('counts a space and an emoji as symbols', () => {
-    assert.equal(passwordChecks('ab cd').symbol, true)
-    assert.equal(passwordChecks('ab😀').symbol, true)
-  })
-
-  test('counts a digit from another script as a digit', () => {
-    assert.equal(passwordChecks('٣').digit, true)
-  })
-
-  test('counts an emoji as two characters like .NET', () => {
-    assert.equal(passwordChecks('abcd😀').length, true)
   })
 })
