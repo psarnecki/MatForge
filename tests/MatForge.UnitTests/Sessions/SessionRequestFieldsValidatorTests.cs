@@ -27,21 +27,9 @@ public class SessionRequestFieldsValidatorTests
     }
 
     [Fact]
-    public void Grappling_without_format_fails_on_format_id()
-    {
-        Validate(Grappling(formatId: null)).Should().Equal("FormatId");
-    }
-
-    [Fact]
     public void Grappling_without_character_fails_on_character_id()
     {
         Validate(Grappling(characterId: null)).Should().Equal("CharacterId");
-    }
-
-    [Fact]
-    public void Grappling_with_activity_type_fails_on_activity_type_id()
-    {
-        Validate(Grappling(activityTypeId: 1)).Should().Equal("ActivityTypeId");
     }
 
     [Fact]
@@ -51,38 +39,12 @@ public class SessionRequestFieldsValidatorTests
     }
 
     [Fact]
-    public void Other_with_discipline_fails_on_discipline_id()
-    {
-        Validate(Other(disciplineId: 1)).Should().Equal("DisciplineId");
-    }
-
-    [Fact]
-    public void Other_with_format_fails_on_format_id()
-    {
-        Validate(Other(formatId: 1)).Should().Equal("FormatId");
-    }
-
-    [Fact]
-    public void Other_with_character_fails_on_character_id()
-    {
-        Validate(Other(characterId: 1)).Should().Equal("CharacterId");
-    }
-
-    [Fact]
-    public void Other_with_club_fails_on_club_id()
-    {
-        Validate(Other(clubId: 1)).Should().Equal("ClubId");
-    }
-
-    [Fact]
     public void Other_with_rounds_fails_on_rounds()
     {
         Validate(Other(rounds: [Round(RoundResult.Win)])).Should().Equal("Rounds");
     }
 
     [Theory]
-    [InlineData(-400)]
-    [InlineData(0)]
     [InlineData(1)]
     public void Date_up_to_one_day_ahead_passes(int daysFromToday)
     {

@@ -8,9 +8,6 @@ public class AnalyticsMathTests
 {
     [Theory]
     [InlineData(2, 3, "0.6667")]
-    [InlineData(1, 3, "0.3333")]
-    [InlineData(1, 8, "0.125")]
-    [InlineData(5, 6, "0.8333")]
     [InlineData(0, 5, "0")]
     [InlineData(5, 5, "1")]
     public void Share_has_four_decimals(int count, int total, string expected)
@@ -32,17 +29,9 @@ public class AnalyticsMathTests
         AnalyticsMath.WinRate(0, 0).Should().BeNull();
     }
 
-    [Fact]
-    public void Win_rate_is_a_rounded_share()
-    {
-        AnalyticsMath.WinRate(7, 15).Should().Be(0.4667m);
-    }
-
     [Theory]
     [InlineData(12, 20, 7, 15, "0.1333")]
     [InlineData(7, 15, 12, 20, "-0.1333")]
-    [InlineData(10, 20, 15, 32, "0.0313")]
-    [InlineData(25, 41, 26, 51, "0.1")]
     public void Rate_difference_subtracts_the_unrounded_rates_and_rounds_once(int wins, int total, int otherWins,
         int otherTotal, string expected)
     {

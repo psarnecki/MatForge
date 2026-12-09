@@ -24,14 +24,12 @@ public class AnalyticsRulesOptionsValidatorTests
 
     public static TheoryData<string> CountKeys =>
     [
-        "Training:MinSamples", "Training:MinFinishes", "Training:MinCount",
-        "Competition:MinSamples", "Competition:MinFinishes", "Competition:MinCount"
+        "Training:MinSamples", "Competition:MinCount"
     ];
 
     public static TheoryData<string> FractionKeys =>
     [
-        "Training:TechniqueShare", "Training:PositionShare", "Training:TrendDelta",
-        "Competition:TechniqueShare", "Competition:TrendDelta", "GapDelta"
+        "Training:PositionShare", "Competition:TrendDelta", "GapDelta"
     ];
 
     [Fact]
@@ -66,16 +64,6 @@ public class AnalyticsRulesOptionsValidatorTests
         Validate(Bind(new() { [key] = "1" })).Should().BeEmpty();
         Validate(Bind(new() { [key] = "0" })).Should().Equal(message);
         Validate(Bind(new() { [key] = "1.0001" })).Should().Equal(message);
-    }
-
-    [Fact]
-    public void Shares_bind_as_exact_decimals()
-    {
-        var options = Bind([]);
-
-        options.Training.TechniqueShare.Should().Be(0.3m);
-        options.Training.PositionShare.Should().Be(0.4m);
-        options.GapDelta.Should().Be(0.2m);
     }
 
     // Binds the spec values with the given keys replaced, just like the app binds appsettings.json

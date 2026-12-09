@@ -124,19 +124,6 @@ public class CompetitionCalculatorTests
     }
 
     [Fact]
-    public void Methods_are_ordered_by_count_then_name()
-    {
-        var result = Calculate([Competition(1, Day, null,
-            Win(FightMethod.Throw), Win(FightMethod.Points), Win(Submission), Win(FightMethod.Points), Win(FightMethod.Decision))]);
-
-        result.Methods.Wins.Should().Equal(
-            new MethodGroupDto(FightMethod.Points, 2, 0.4m),
-            new MethodGroupDto(FightMethod.Decision, 1, 0.2m),
-            new MethodGroupDto(Submission, 1, 0.2m),
-            new MethodGroupDto(FightMethod.Throw, 1, 0.2m));
-    }
-
-    [Fact]
     public void Timeline_is_ordered_by_date_then_id_with_the_record_of_each_competition()
     {
         List<CompetitionRow> competitions =

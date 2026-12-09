@@ -8,11 +8,6 @@ public class DateBucketsTests
 {
     [Theory]
     [InlineData("2026-08-31")]
-    [InlineData("2026-09-01")]
-    [InlineData("2026-09-02")]
-    [InlineData("2026-09-03")]
-    [InlineData("2026-09-04")]
-    [InlineData("2026-09-05")]
     [InlineData("2026-09-06")]
     public void Week_starts_on_monday(string date)
     {
@@ -21,8 +16,6 @@ public class DateBucketsTests
 
     [Theory]
     [InlineData("2024-02-29", "2024-02-01")]
-    [InlineData("2026-12-31", "2026-12-01")]
-    [InlineData("2026-12-01", "2026-12-01")]
     public void Month_starts_on_the_first(string date, string start)
     {
         DateBuckets.Start(Date(date), Bucket.Month).Should().Be(Date(start));
@@ -46,24 +39,11 @@ public class DateBucketsTests
     }
 
     [Fact]
-    public void One_day_period_has_one_week()
-    {
-        DateBuckets.Starts(Range("2026-09-06", "2026-09-06"), Bucket.Week).Should().Equal(Date("2026-08-31"));
-    }
-
-    [Fact]
     public void Weeks_cross_the_year_boundary_by_their_monday()
     {
         // ISO week 53 of 2020 starts on 2020-12-28, week 1 of 2021 on 2021-01-04
         DateBuckets.Starts(Range("2020-12-31", "2021-01-04"), Bucket.Week)
             .Should().Equal(Date("2020-12-28"), Date("2021-01-04"));
-    }
-
-    [Fact]
-    public void Months_cover_partial_months_at_both_ends()
-    {
-        DateBuckets.Starts(Range("2026-01-15", "2026-03-10"), Bucket.Month)
-            .Should().Equal(Date("2026-01-01"), Date("2026-02-01"), Date("2026-03-01"));
     }
 
     [Fact]

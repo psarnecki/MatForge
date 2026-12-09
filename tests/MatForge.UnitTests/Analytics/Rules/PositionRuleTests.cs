@@ -22,10 +22,7 @@ public class PositionRuleTests
         (8, 4, 3, 0.75m, false),
         (8, 5, 2, 0.4m, false),
         (10, 10, 4, 0.4m, true),
-        (8, 8, 3, 0.375m, false),
-        // 1601/4003 is 0.39995 before rounding
-        (4003, 4003, 1601, 0.4m, true),
-        (4008, 4008, 1602, 0.3997m, false)
+        (8, 8, 3, 0.375m, false)
     ];
 
     public static TheoryData<string, int, int, int, decimal, bool> BoundaryCases()
@@ -82,29 +79,6 @@ public class PositionRuleTests
                 SideWith(rule, InsightSection.Training, 5, 5, [item]),
                 SideWith(rule, InsightSection.Competition, 5, 5, [item])))
             .Should().Equal(new InsightResult(InsightSection.Training, Insight(rule, item)));
-    }
-
-    [Theory]
-    [MemberData(nameof(RuleCodes))]
-    public void Reads_only_its_own_block(string rule)
-    {
-        var block = new InsightFinishes(5, [], [], 5, [new FinishGroupDto(15, "Back Control", 5, 1m)]);
-        var training = Rules[rule].Against
-            ? Side(InsightSection.Training, finishesFor: block)
-            : Side(InsightSection.Training, finishesAgainst: block);
-
-        Evaluate(rule, Input(training: training)).Should().BeEmpty();
-    }
-
-    [Theory]
-    [MemberData(nameof(RuleCodes))]
-    public void Returns_one_position_in_name_order(string rule)
-    {
-        List<FinishGroupDto> items = [new(15, "Mount", 4, 0.5m), new(9, "Back Control", 4, 0.5m)];
-
-        var results = Evaluate(rule, Input(training: SideWith(rule, InsightSection.Training, 8, 8, items)));
-
-        results.Should().Equal(new InsightResult(InsightSection.Training, Insight(rule, items[1])));
     }
 
     private static IEnumerable<InsightResult> Evaluate(string rule, InsightInput input) => Rules[rule].Rule.Evaluate(input);

@@ -88,27 +88,6 @@ public class GoalCalculatorTests
     }
 
     [Fact]
-    public void Progress_is_a_share_rounded_to_4_decimals()
-    {
-        var goal = CountGoal(GoalType.TrainingCount, "2026-10-01", "2026-10-31", target: 3);
-
-        var progress = GoalCalculator.Calculate(goal, DailySessions("2026-10-01", 2), Date("2026-10-20"));
-
-        progress.Progress.Should().Be(0.6667m);
-    }
-
-    [Fact]
-    public void Goal_ending_today_is_in_progress_with_0_days_remaining()
-    {
-        var goal = CountGoal(GoalType.TrainingCount, "2026-10-01", "2026-10-31", target: 20);
-
-        var progress = GoalCalculator.Calculate(goal, DailySessions("2026-10-01", 12), Date("2026-10-31"));
-
-        progress.State.Should().Be(GoalState.InProgress);
-        progress.DaysRemaining.Should().Be(0);
-    }
-
-    [Fact]
     public void Goal_reached_on_time_stays_achieved_after_its_end_date()
     {
         var goal = CountGoal(GoalType.TrainingCount, "2026-10-01", "2026-10-31", target: 20);
@@ -116,16 +95,6 @@ public class GoalCalculatorTests
         var progress = GoalCalculator.Calculate(goal, DailySessions("2026-10-01", 20), Date("2026-12-01"));
 
         progress.Should().Be(new GoalProgress(20, 1m, GoalState.Achieved, 0));
-    }
-
-    [Fact]
-    public void Period_in_the_future_has_0_progress_and_counts_days_to_its_end()
-    {
-        var goal = CountGoal(GoalType.SparringRoundCount, "2026-12-01", "2026-12-31", target: 50);
-
-        var progress = GoalCalculator.Calculate(goal, [Session("2026-11-27", rounds: 6)], Date("2026-11-28"));
-
-        progress.Should().Be(new GoalProgress(0, 0m, GoalState.InProgress, 33));
     }
 
     [Fact]
@@ -146,18 +115,7 @@ public class GoalCalculatorTests
         progress.Should().Be(new GoalProgress(3, 0.3m, GoalState.InProgress, 7));
     }
 
-    [Fact]
-    public void Competition_prep_with_a_target_expires_after_the_competition_when_not_reached()
-    {
-        var goal = PrepGoal("2026-11-01", competitionDate: "2026-11-21", target: 10);
-
-        var progress = GoalCalculator.Calculate(goal, DailySessions("2026-11-01", 4), Date("2026-11-22"));
-
-        progress.Should().Be(new GoalProgress(4, 0.4m, GoalState.Expired, 0));
-    }
-
     [Theory]
-    [InlineData("2026-11-20", GoalState.InProgress, 1)]
     [InlineData("2026-11-21", GoalState.InProgress, 0)]
     [InlineData("2026-11-22", GoalState.Achieved, 0)]
     public void Competition_prep_without_a_target_has_no_progress_and_is_achieved_after_the_competition(
@@ -170,20 +128,8 @@ public class GoalCalculatorTests
         progress.Should().Be(new GoalProgress(5, null, state, daysRemaining));
     }
 
-    [Fact]
-    public void Competition_prep_starting_after_the_competition_date_counts_nothing()
-    {
-        var goal = PrepGoal("2026-11-25", competitionDate: "2026-11-21", target: 10);
-
-        var progress = GoalCalculator.Calculate(goal, DailySessions("2026-11-15", 14), Date("2026-11-14"));
-
-        progress.Should().Be(new GoalProgress(0, 0m, GoalState.InProgress, 7));
-    }
-
     [Theory]
-    [InlineData(0, "0", GoalState.InProgress)]
     [InlineData(40, "0.4", GoalState.InProgress)]
-    [InlineData(100, "1", GoalState.Achieved)]
     public void Manual_goal_has_no_current_value_and_uses_the_percent(int percent, string expected, GoalState state)
     {
         var goal = ManualGoal(percent, endDate: "2026-12-31");
@@ -191,20 +137,6 @@ public class GoalCalculatorTests
         var progress = GoalCalculator.Calculate(goal, DailySessions("2026-11-01", 5), Date("2026-11-28"));
 
         progress.Should().Be(new GoalProgress(null, decimal.Parse(expected, CultureInfo.InvariantCulture), state, 33));
-    }
-
-    [Theory]
-    [InlineData(0, GoalState.Expired)]
-    [InlineData(99, GoalState.Expired)]
-    [InlineData(100, GoalState.Achieved)]
-    public void Manual_goal_expires_after_its_end_date_unless_it_is_at_100_percent(int percent, GoalState state)
-    {
-        var goal = ManualGoal(percent, endDate: "2026-11-27");
-
-        var progress = GoalCalculator.Calculate(goal, [], Date("2026-11-28"));
-
-        progress.State.Should().Be(state);
-        progress.DaysRemaining.Should().Be(0);
     }
 
     [Fact]

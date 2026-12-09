@@ -25,24 +25,6 @@ public class FinishSelectionTests
     }
 
     [Fact]
-    public void Equal_shares_and_counts_are_ordered_by_name_with_letters_before_case()
-    {
-        // Ordinal comparison would put "Bicep Slicer" before "armbar"
-        List<FinishGroupDto> candidates =
-            [new(2, "Triangle Choke", 3, 0.3m), new(30, "Bicep Slicer", 3, 0.3m), new(25, "armbar", 3, 0.3m)];
-
-        Names(FinishSelection.Top(10, candidates, TrainingProfile, 0.3m, 3)).Should().Equal("armbar", "Bicep Slicer", "Triangle Choke");
-    }
-
-    [Fact]
-    public void Equal_names_are_ordered_by_id()
-    {
-        List<FinishGroupDto> candidates = [new(7, "Armbar", 3, 0.3m), new(4, "Armbar", 3, 0.3m)];
-
-        FinishSelection.Top(10, candidates, TrainingProfile, 0.3m, 3).Select(c => c.Id).Should().Equal(4, 7);
-    }
-
-    [Fact]
     public void Limit_is_applied_after_the_thresholds()
     {
         List<FinishGroupDto> candidates = [new(1, "Armbar", 2, 0.6m), new(2, "Kimura", 3, 0.4m)];

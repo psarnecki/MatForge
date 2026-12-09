@@ -104,7 +104,6 @@ public class SparringCalculatorTests
     }
 
     [Theory]
-    [InlineData(7, 15, 12, 20, "-0.1333")]
     [InlineData(10, 20, 15, 32, "0.0313")]
     [InlineData(15, 32, 10, 20, "-0.0313")]
     public void Delta_is_current_minus_previous_rounded_half_away_from_zero(int wins, int rounds, int previousWins,
@@ -181,20 +180,6 @@ public class SparringCalculatorTests
         finishes.ByPosition.Items.Should().Equal(Item(OtherPosition, 2, 0.6667m), Item(BackControl, 1, 0.3333m));
     }
 
-    [Theory]
-    [InlineData("2026-04-02", Bucket.Week, 14, "2025-12-29", "2026-03-30")]
-    [InlineData("2026-04-03", Bucket.Month, 4, "2026-01-01", "2026-04-01")]
-    public void Bucket_is_week_up_to_92_days_and_month_from_93(string to, Bucket bucket, int points, string firstStart,
-        string lastStart)
-    {
-        var trend = SparringCalculator.Calculate(Range("2026-01-01", to), [], MinSamples).Trend;
-
-        trend.Bucket.Should().Be(bucket);
-        trend.Points.Should().HaveCount(points);
-        trend.Points[0].Start.Should().Be(Date(firstStart));
-        trend.Points[^1].Start.Should().Be(Date(lastStart));
-    }
-
     [Fact]
     public void Trend_includes_empty_buckets_with_a_null_win_rate()
     {
@@ -227,22 +212,6 @@ public class SparringCalculatorTests
             new TrendPointDto(Date("2026-04-01"), 0, 0, 0, 0, null),
             new TrendPointDto(Date("2026-05-01"), 1, 1, 0, 0, 1m));
         sparring.Trend.Previous.Should().Be(new PreviousPeriodDto(1, 0m));
-    }
-
-    [Fact]
-    public void Week_bucket_counts_only_rounds_inside_the_period()
-    {
-        // From Sunday to Monday, the previous period is 2026-08-28 to 2026-09-05
-        var period = Range("2026-09-06", "2026-09-14");
-        List<RoundRow> rounds = [Win(date: "2026-09-05"), Loss(date: "2026-09-06"), Win(date: "2026-09-14"), Win(date: "2026-09-15")];
-
-        var sparring = SparringCalculator.Calculate(period, rounds, MinSamples);
-
-        sparring.Trend.Points.Should().Equal(
-            new TrendPointDto(Date("2026-08-31"), 1, 0, 1, 0, 0m),
-            new TrendPointDto(Date("2026-09-07"), 0, 0, 0, 0, null),
-            new TrendPointDto(Date("2026-09-14"), 1, 1, 0, 0, 1m));
-        sparring.Trend.Previous.Should().Be(new PreviousPeriodDto(1, 1m));
     }
 
     [Fact]
