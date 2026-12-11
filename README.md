@@ -137,6 +137,8 @@ npm run lint
 
 `npm test` runs the frontend unit tests (date ranges, chart data, insight sentences, and the other pure functions).
 
+The suite has 327 tests: 154 unit, 124 integration, and 49 frontend tests, with a parameterized test counted once (454 cases when each data row counts). It covers the analytics and the main data (sessions with rounds, competitions with fights, goals, login, and isolation) fully, and the other modules with one test per behavior (D-55).
+
 ---
 
 ## Endpoints

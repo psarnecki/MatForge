@@ -33,7 +33,7 @@ Identity API endpoints are mapped under `/api/auth` (`MapGroup("/api/auth").MapI
 |---|---|---|
 | POST | `/api/auth/register` | `{ email, password }`. Password rules are the ASP.NET Core Identity defaults (at least 6 characters, one uppercase letter, one lowercase letter, one digit, and one non-alphanumeric character); the server's error messages are shown in the form. |
 | POST | `/api/auth/login?useCookies=true` | `{ email, password }`. Sets an HttpOnly cookie. |
-| POST | `/api/auth/logout` | **Custom endpoint**: the Identity API endpoints of .NET 8/9 have no logout (the Microsoft docs show a small custom one calling `SignInManager.SignOutAsync()`). If the installed version has a built-in one, use it instead. Signs out. `204`. |
+| POST | `/api/auth/logout` | **Custom endpoint**: the Identity API endpoints of .NET 8/9 have no logout (the Microsoft docs show a small custom one calling `SignInManager.SignOutAsync()`). If the installed version has a built-in one, use it instead. Updates the user's security stamp, then signs out; the stamp is checked on every request, so every cookie of that user stops working, also on other devices (D-56). `204`. |
 | GET | `/api/me` | `{ id, email, firstName, lastName, clubs[], belts[] }` |
 | PUT | `/api/me` | `{ firstName, lastName }`. Both are trimmed. `firstName` is required and cannot be empty (`400`); `lastName` is optional, and an empty value is saved as `null` (D-36). |
 | DELETE | `/api/me` | Deletes the account and all data. `204`. |
@@ -196,5 +196,6 @@ At least one value is required (`400` on `weightKg`); a date after today and a v
 
 - Passwords are hashed by Identity. Lockout is enabled with default settings.
 - Cookies are HttpOnly; the API is same-origin and accepts JSON only, with `SameSite=Lax`. A dedicated anti-forgery token is out of scope; documented as a known limitation. The risk is accepted because `SameSite=Lax`, the single origin (D-16) without CORS, and JSON-only requests already limit it, and the app runs only locally (D-22).
+- Logout ends the session on the server: it updates the user's security stamp, which is checked on every request, so after logout no earlier cookie of that user works, whether copied or on another device (D-56). The bearer tokens of `/api/auth/login` without `useCookies` are not covered; the frontend never uses them.
 - Every query is filtered by the current user (global query filter) and verified by isolation tests.
 - No secrets in Git: SQL password and other settings come from `.env`.
