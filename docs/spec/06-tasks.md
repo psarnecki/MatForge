@@ -56,6 +56,7 @@ Work in order. Each task is a small, testable increment with its own Definition 
 - Deterministic generator (D-47): user `demo@matforge.com` with the password `Demo1234!` (it meets the default Identity password rules); a history of 5 years that **ends on the day of the first start with demo data**, so the dashboard's default 90 days has data on that day; 5-6 grappling and 2-3 other sessions per week; sparring rounds with a realistic distribution (a favorite finish, one recurring weakness, a gradual win-rate improvement, draws); 26 competitions with fights, one of them upcoming. The layout of sessions and results is the same every time, relative to the week of the end date (`new Random(42)`). The seeder does nothing if the demo user already exists. Goals, materials, and measurements are added in T16-T18.
 - Also done here (D-47): the performance check and the query plan review moved from T13.
 - Accept: with `Seed__DemoData=true`, a fresh start produces the same layout relative to the end date; a second start duplicates nothing; analytics later produce at least one strength and one weakness insight.
+- Changed in T20 (D-55): the tests cover seeding, login, a second start, and the validators; the layout and the strength and weakness insights are checked by hand in T22.
 
 ## Phase 4: Analytics backend
 
@@ -117,7 +118,7 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 **T20 Test suite review** [05 §4, 02 §11] (MUST, done)
 - Review the unit, integration, and frontend tests and reduce them to a set the thesis can describe area by area (D-55): the core areas (analytics calculators and rules, the analytics endpoints, sessions with rounds, competitions with fights, goals, login and isolation) fully, the other modules and the demo seeder with one representative test per behavior. Isolation stays one test per resource and one per analytics endpoint (D-46 (2)); account deletion keeps its test (`DELETE /api/me`: all data gone, other users untouched); GT-01 to GT-06 stay unchanged; no production code changes.
-- Accept: the counts match D-55 (326 methods, 453 cases); all tests pass on a clean checkout with Docker running.
+- Accept: the counts match D-55 after the final review (299 methods, 432 cases); all tests pass on a clean checkout with Docker running.
 - Changed in T20 (D-55): the task was "Integration test sweep": fill the gaps with 400, 404, and 409 tests for every resource and one parameterized isolation test for every endpoint.
 
 **T21 README** (SHOULD, done)
@@ -127,6 +128,7 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 **T22 Buffer and final test run** (MUST)
 - Bug fixes only. After T20 and T23, a final full test run: `dotnet build`, `dotnet test` with Docker running, and in `frontend` `npm run lint`, `npm run build`, and `npm test`. No tag and no README changes.
+- Manual demo check on a fresh database (the T10 points without automated tests, D-55): `docker compose down -v`, `docker compose up --build`, log in with the demo account; the dashboard and the Insights page show data, with both training and competition insights.
 
 **T23 Logout ends the session on the server** [02 §2, §11] (MUST, done)
 - `POST /api/auth/logout` updates the user's security stamp before signing out, and the stamp is checked on every request (D-56).

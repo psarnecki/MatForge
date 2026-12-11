@@ -127,7 +127,7 @@ For development I run only the database in Docker, the API from Rider, and the f
 dotnet test
 ```
 
-runs the unit tests (`tests/MatForge.UnitTests`) and the integration tests (`tests/MatForge.IntegrationTests`). Docker must be running, because the integration tests start their own SQL Server container with Testcontainers. The first run pulls the image, so it is slower.
+runs the unit and integration tests. Docker must be running, because the integration tests start their own SQL Server container with Testcontainers. The first run pulls the image, so it is slower.
 
 ```
 cd frontend
@@ -135,9 +135,14 @@ npm test
 npm run lint
 ```
 
-`npm test` runs the frontend unit tests (date ranges, chart data, insight sentences, and the other pure functions).
+| Project | What it tests | Tests | Cases |
+|---|---|---:|---:|
+| Unit (`tests/MatForge.UnitTests`) | Statistics calculators, insight rules, goal progress, validators, source detection | 142 | 263 |
+| Integration (`tests/MatForge.IntegrationTests`) | The API and the database rules on SQL Server: login, isolation, sessions, competitions, goals, analytics, the other modules, seeding | 110 | 122 |
+| Frontend (`frontend`) | Pure functions: date ranges, chart data, insight sentences and others | 47 | 47 |
+| **Total** | | **299** | **432** |
 
-The suite has 327 tests: 154 unit, 124 integration, and 49 frontend tests, with a parameterized test counted once (454 cases when each data row counts). It covers the analytics and the main data (sessions with rounds, competitions with fights, goals, login, and isolation) fully, and the other modules with one test per behavior (D-55).
+A parameterized test counts once in Tests and once per data row in Cases. The analytics and the main data are covered fully, the other modules with one test per behavior (D-55).
 
 ---
 
