@@ -54,24 +54,22 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         foreignClub.Should().Equal(unknownClub);
     }
 
-    [Theory]
-    [InlineData("judo", "standard", "uchi_mata")]
-    public async Task Technique_of_a_shared_category_passes(string discipline, string format, string technique)
+    [Fact]
+    public async Task Technique_of_a_shared_category_passes()
     {
-        var round = Win(await TechniqueIdAsync(technique));
+        var round = Win(await TechniqueIdAsync("uchi_mata"));
 
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
+        var errors = await ValidateAsync(await SessionAsync("judo", "standard", rounds: [round]));
 
         errors.Should().BeEmpty();
     }
 
-    [Theory]
-    [InlineData("bjj", "gi", "armbar", "leg_ride")]
-    public async Task Position_not_offered_in_discipline_fails(string discipline, string format, string technique, string position)
+    [Fact]
+    public async Task Position_not_offered_in_discipline_fails()
     {
-        var round = Win(await TechniqueIdAsync(technique), await PositionIdAsync(position));
+        var round = Win(await TechniqueIdAsync("armbar"), await PositionIdAsync("leg_ride"));
 
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
+        var errors = await ValidateAsync(await SessionAsync("bjj", "gi", rounds: [round]));
 
         errors.Should().Equal("Rounds[0].PositionId");
     }
@@ -102,9 +100,9 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         forFiftyRounds.Should().Be(forOneRound);
     }
 
-    private async Task<List<string>> ValidateAsync(SessionRequest request, Guid? userId = null)
+    private async Task<List<string>> ValidateAsync(SessionRequest request)
     {
-        await using var db = fixture.CreateDbContext(userId);
+        await using var db = fixture.CreateDbContext();
         var result = await new SessionRequestValidator(db).ValidateAsync(request);
         return result.Errors.Select(e => e.PropertyName).ToList();
     }
@@ -156,9 +154,9 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         };
 
     private async Task<SessionRequest> SessionAsync(string discipline = "bjj", string format = "gi",
-        string character = "sparring", int? clubId = null, List<RoundRequest>? rounds = null) =>
+        int? clubId = null, List<RoundRequest>? rounds = null) =>
         Grappling(await DisciplineIdAsync(discipline), await FormatIdAsync(discipline, format),
-            await CharacterIdAsync(character), clubId, rounds);
+            await CharacterIdAsync("sparring"), clubId, rounds);
 
     private async Task<int> DisciplineIdAsync(string code)
     {

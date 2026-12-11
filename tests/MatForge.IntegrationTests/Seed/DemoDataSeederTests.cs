@@ -6,7 +6,6 @@ using MatForge.Application.Features.Competitions;
 using MatForge.Application.Features.Sessions;
 using MatForge.Data.Entities;
 using MatForge.Data.Seed;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatForge.IntegrationTests.Seed;
@@ -14,8 +13,6 @@ namespace MatForge.IntegrationTests.Seed;
 [Collection("Database")]
 public class DemoDataSeederTests(DatabaseFixture fixture)
 {
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Now);
-
     [Fact]
     public async Task Start_with_demo_data_creates_the_demo_user_who_can_log_in()
     {
@@ -101,20 +98,6 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
         _ = factory.Server;
     }
 
-    private async Task<JsonNode> GetDemoInsightsAsync(DateOnly from, DateOnly to)
-    {
-        var client = fixture.ApiFactory.CreateClient();
-        (await client.PostAsJsonAsync("/api/auth/login?useCookies=true",
-            new { email = DemoDataSeeder.Email, password = "Demo1234!" })).EnsureSuccessStatusCode();
-        return JsonNode.Parse(await client.GetStringAsync($"/api/analytics/insights?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}"))!;
-    }
-
-    // Each insight's type, rule and parameter name (empty for trends)
-    private static List<string> Items(JsonNode items) =>
-        items.AsArray()
-            .Select(i => $"{i!["type"]!.GetValue<string>()} {i["rule"]!.GetValue<string>()} {i["params"]!["name"]?.GetValue<string>()}")
-            .ToList();
-
     private async Task<Guid> EnsureDemoUserAsync()
     {
         await using var db = fixture.CreateDbContext();
@@ -143,33 +126,6 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             ["Materials"] = await db.Materials.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId)),
             ["Measurements"] = await db.BodyMeasurements.IgnoreQueryFilters().CountAsync(e => userIds.Contains(e.UserId))
         };
-    }
-
-    // Each session as its day counted from the Monday of the end week, followed by all of its fields
-    private static List<(int Day, string Session)> Layout(DemoDictionary dictionary, DateOnly endDate)
-    {
-        var data = DemoDataGenerator.Generate(endDate, dictionary);
-        var monday = endDate.AddDays(-(((int)endDate.DayOfWeek + 6) % 7));
-
-        data.Sessions.Should().NotBeEmpty()
-            .And.OnlyContain(s => s.Date <= endDate && s.Date >= monday.AddDays(-7 * (DemoDataGenerator.Weeks - 1)));
-
-        return data.Sessions
-            .Select(s => (s.Date.DayNumber - monday.DayNumber,
-                $"{s.Kind} {s.DisciplineId} {s.FormatId} {s.CharacterId} {s.Club?.Name} {s.ActivityTypeId} " +
-                $"{s.DurationMinutes} {s.Feeling} {s.Notes} " +
-                string.Join(",", s.Rounds.Select(r => $"{r.Result}/{r.TechniqueId}/{r.PositionId}"))))
-            .ToList();
-    }
-
-    // Each competition as its day counted from the Monday of the end week, followed by its fields and fights
-    private static List<string> CompetitionLayout(DemoDictionary dictionary, DateOnly endDate)
-    {
-        var monday = endDate.AddDays(-(((int)endDate.DayOfWeek + 6) % 7));
-        return DemoDataGenerator.Generate(endDate, dictionary).Competitions
-            .Select(c => $"{c.Date.DayNumber - monday.DayNumber} {c.Name} {c.DisciplineId} {c.FormatId} {c.Place} {c.ResultNote} " +
-                string.Join(",", c.Fights.Select(f => $"{f.Result}/{f.Method}/{f.TechniqueId}/{f.DurationSeconds}/{f.OpponentName}")))
-            .ToList();
     }
 
     private static CompetitionRequest ToRequest(Competition competition) => new()

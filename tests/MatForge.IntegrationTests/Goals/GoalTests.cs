@@ -136,8 +136,8 @@ public class GoalTests(DatabaseFixture fixture)
     private static object Prep(int competitionId, DateOnly start, int? target = null, bool archived = false) =>
         new { type = "CompetitionPrep", title = "Goal", startDate = start, targetValue = target, competitionId, isArchived = archived };
 
-    private static object Manual(int percent, DateOnly? end = null, bool archived = false) =>
-        new { type = "Manual", title = "Goal", endDate = end, manualProgressPercent = percent, isArchived = archived };
+    private static object Manual(int percent, bool archived = false) =>
+        new { type = "Manual", title = "Goal", manualProgressPercent = percent, isArchived = archived };
 
     private static async Task ExpectValidationErrorAsync(HttpResponseMessage response, string key)
     {

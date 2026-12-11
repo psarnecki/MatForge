@@ -109,9 +109,8 @@ public class CompetitionTests(DatabaseFixture fixture)
         (await GetAsync(user, created.Id)).Fights.Should().HaveCount(1);
     }
 
-    [Theory]
-    [InlineData("from=2026-05-10&to=2026-05-20", new[] { "2026-05-20", "2026-05-10" })]
-    public async Task List_filters_by_the_optional_dates_including_both_boundaries(string query, string[] expectedDates)
+    [Fact]
+    public async Task List_includes_both_boundary_dates()
     {
         var user = await fixture.CreateLoggedInUserAsync();
         var ids = await IdsAsync();
@@ -120,9 +119,9 @@ public class CompetitionTests(DatabaseFixture fixture)
             await CreateAsync(user, Minimal(ids, date: date));
         }
 
-        var competitions = await ListAsync(user, query);
+        var competitions = await ListAsync(user, "from=2026-05-10&to=2026-05-20");
 
-        competitions.Select(c => c.Date.ToString("yyyy-MM-dd")).Should().Equal(expectedDates);
+        competitions.Select(c => c.Date.ToString("yyyy-MM-dd")).Should().Equal("2026-05-20", "2026-05-10");
     }
 
     [Fact]
@@ -278,11 +277,10 @@ public class CompetitionTests(DatabaseFixture fixture)
         var bjj = await db.Disciplines.SingleAsync(d => d.Code == "bjj");
         var gi = await db.DisciplineFormats.SingleAsync(f => f.DisciplineId == bjj.Id && f.Code == "gi");
         var noGi = await db.DisciplineFormats.SingleAsync(f => f.DisciplineId == bjj.Id && f.Code == "nogi");
-        var freestyle = await db.DisciplineFormats.SingleAsync(f => f.Discipline.Code == "wrestling" && f.Code == "freestyle");
         var armbar = await db.Techniques.SingleAsync(t => t.Code == "armbar");
         var pinFall = await db.Techniques.SingleAsync(t => t.Code == "pin_fall");
-        return new DictionaryIds(bjj.Id, gi.Id, noGi.Id, freestyle.Id, armbar.Id, pinFall.Id);
+        return new DictionaryIds(bjj.Id, gi.Id, noGi.Id, armbar.Id, pinFall.Id);
     }
 
-    private record DictionaryIds(int Bjj, int Gi, int NoGi, int Freestyle, int Armbar, int PinFall);
+    private record DictionaryIds(int Bjj, int Gi, int NoGi, int Armbar, int PinFall);
 }

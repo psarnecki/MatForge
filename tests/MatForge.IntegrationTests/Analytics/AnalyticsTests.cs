@@ -11,7 +11,6 @@ using MatForge.Application.Features.Analytics.Calculators;
 using MatForge.Application.Features.Analytics.Rules;
 using MatForge.Application.Features.Clubs;
 using MatForge.Data.Enums;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -624,14 +623,14 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     private static async Task<int> CreateCompetitionAsync(LoggedInUser user, DictionaryIds ids, DateOnly date,
-        string name = "Test Open", int? place = null, object[]? fights = null, int? disciplineId = null, int? formatId = null)
+        string name = "Test Open", int? place = null, object[]? fights = null)
     {
         var response = await user.Client.PostAsJsonAsync("/api/competitions", new
         {
             name,
             date = Iso(date),
-            disciplineId = disciplineId ?? ids.Bjj,
-            formatId = formatId ?? ids.Gi,
+            disciplineId = ids.Bjj,
+            formatId = ids.Gi,
             place,
             fights = fights ?? []
         });
@@ -693,14 +692,12 @@ public class AnalyticsTests(DatabaseFixture fixture)
         var rnc = await db.Techniques.SingleAsync(t => t.Code == "rear_naked_choke");
         var mount = await db.Positions.SingleAsync(p => p.Code == "mount");
         var backControl = await db.Positions.SingleAsync(p => p.Code == "back_control");
-        var otherFinish = await db.Techniques.SingleAsync(t => t.Code == "other_finish");
-        var otherPosition = await db.Positions.SingleAsync(p => p.Code == "other_position");
         return new DictionaryIds(bjj.Id, gi.Id, noGi.Id, sparring.Id, running.Id, wrestling.Id, freestyle.Id,
-            armbar.Id, armbar.CategoryId, rnc.Id, rnc.CategoryId, mount.Id, backControl.Id, otherFinish.Id, otherPosition.Id);
+            armbar.Id, armbar.CategoryId, rnc.Id, rnc.CategoryId, mount.Id, backControl.Id);
     }
 
     private record DictionaryIds(int Bjj, int Gi, int NoGi, int Sparring, int Running, int Wrestling, int Freestyle,
-        int Armbar, int ArmLock, int Rnc, int Choke, int Mount, int BackControl, int OtherFinish, int OtherPosition);
+        int Armbar, int ArmLock, int Rnc, int Choke, int Mount, int BackControl);
 
     private class QueryCounter : DbCommandInterceptor
     {

@@ -258,8 +258,7 @@ public class SessionTests(DatabaseFixture fixture)
         return (await response.Content.ReadFromJsonAsync<ClubDto>())!;
     }
 
-    private static object Grappling(DictionaryIds ids, string date = "2026-10-20", int? formatId = null,
-        object[]? rounds = null, int? characterId = null, int? clubId = null) =>
+    private static object Grappling(DictionaryIds ids, string date = "2026-10-20", object[]? rounds = null, int? characterId = null, int? clubId = null) =>
         new
         {
             kind = "Grappling",
@@ -268,15 +267,15 @@ public class SessionTests(DatabaseFixture fixture)
             feeling = 4,
             notes = "Half guard passing.",
             disciplineId = ids.Bjj,
-            formatId = formatId ?? ids.Gi,
+            formatId = ids.Gi,
             characterId = characterId ?? ids.Sparring,
             clubId,
             activityTypeId = (int?)null,
             rounds = rounds ?? []
         };
 
-    private static object Other(DictionaryIds ids, string date = "2026-10-20") =>
-        new { kind = "Other", date, durationMinutes = 45, feeling = 3, activityTypeId = ids.Running };
+    private static object Other(DictionaryIds ids) =>
+        new { kind = "Other", date = "2026-10-20", durationMinutes = 45, feeling = 3, activityTypeId = ids.Running };
 
     private static async Task<SessionDto> CreateAsync(LoggedInUser user, object body)
     {
@@ -303,15 +302,14 @@ public class SessionTests(DatabaseFixture fixture)
         await using var db = fixture.CreateDbContext();
         var bjj = await db.Disciplines.SingleAsync(d => d.Code == "bjj");
         var gi = await db.DisciplineFormats.SingleAsync(f => f.DisciplineId == bjj.Id && f.Code == "gi");
-        var noGi = await db.DisciplineFormats.SingleAsync(f => f.DisciplineId == bjj.Id && f.Code == "nogi");
         var sparring = await db.TrainingCharacters.SingleAsync(c => c.Code == "sparring");
         var running = await db.ActivityTypes.SingleAsync(a => a.Code == "running");
         var armbar = await db.Techniques.SingleAsync(t => t.Code == "armbar");
         var mount = await db.Positions.SingleAsync(p => p.Code == "mount");
         var drilling = await db.TrainingCharacters.SingleAsync(c => c.Code == "drilling");
         var pinFall = await db.Techniques.SingleAsync(t => t.Code == "pin_fall");
-        return new DictionaryIds(bjj.Id, gi.Id, noGi.Id, sparring.Id, running.Id, armbar.Id, mount.Id, drilling.Id, pinFall.Id);
+        return new DictionaryIds(bjj.Id, gi.Id, sparring.Id, running.Id, armbar.Id, mount.Id, drilling.Id, pinFall.Id);
     }
 
-    private record DictionaryIds(int Bjj, int Gi, int NoGi, int Sparring, int Running, int Armbar, int Mount, int Drilling, int PinFall);
+    private record DictionaryIds(int Bjj, int Gi, int Sparring, int Running, int Armbar, int Mount, int Drilling, int PinFall);
 }

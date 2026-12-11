@@ -21,14 +21,12 @@ public class CompetitionRequestValidatorTests(DatabaseFixture fixture)
         errors.Should().Equal("FormatId");
     }
 
-    [Theory]
-    [InlineData("judo", "standard", FightMethod.Pin, "kesa_gatame")]
-    public async Task Technique_offered_in_discipline_passes(string discipline, string format, FightMethod method,
-        string technique)
+    [Fact]
+    public async Task Technique_offered_in_discipline_passes()
     {
-        var fight = Fight(method, await TechniqueIdAsync(technique));
+        var fight = Fight(FightMethod.Pin, await TechniqueIdAsync("kesa_gatame"));
 
-        var errors = await ValidateAsync(await CompetitionAsync(discipline, format, [fight]));
+        var errors = await ValidateAsync(await CompetitionAsync("judo", "standard", [fight]));
 
         errors.Should().BeEmpty();
     }

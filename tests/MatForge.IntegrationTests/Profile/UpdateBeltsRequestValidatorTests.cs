@@ -8,13 +8,12 @@ namespace MatForge.IntegrationTests.Profile;
 [Collection("Database")]
 public class UpdateBeltsRequestValidatorTests(DatabaseFixture fixture)
 {
-    [Theory]
-    [InlineData("judo", "black", 0)]
-    public async Task Degree_outside_the_belt_range_fails_on_degree(string discipline, string belt, int degree)
+    [Fact]
+    public async Task Degree_outside_the_belt_range_fails_on_degree()
     {
-        var chosen = await BeltAsync(discipline, belt);
+        var chosen = await BeltAsync("judo", "black");
 
-        var errors = await ValidateAsync(new BeltRequest(chosen.DisciplineId, chosen.BeltId, degree));
+        var errors = await ValidateAsync(new BeltRequest(chosen.DisciplineId, chosen.BeltId, 0));
 
         errors.Should().Equal("Belts[0].Degree");
     }
