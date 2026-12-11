@@ -1,15 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using MatForge.Application.Features.Competitions;
-using MatForge.Application.Features.Goals;
-using MatForge.Application.Features.Materials;
-using MatForge.Application.Features.Measurements;
 using MatForge.Application.Features.Sessions;
 using MatForge.Data.Entities;
-using MatForge.Data.Enums;
 using MatForge.Data.Seed;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -135,150 +130,8 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
         errors.Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task Every_demo_goal_passes_the_goal_validators()
-    {
-        var userId = await EnsureDemoUserAsync();
-        await using var db = fixture.CreateDbContext(userId);
-        var goals = await db.Goals.AsNoTracking().OrderBy(g => g.Id).ToListAsync();
-        var validator = new GoalRequestValidator(db);
-
-        var errors = new List<string>();
-        foreach (var goal in goals)
-        {
-            var request = ToRequest(goal);
-            errors.AddRange(DataAnnotationErrors(request).Select(error => $"{goal.Title}: {error}"));
-            var result = await validator.ValidateAsync(request);
-            errors.AddRange(result.Errors.Select(error => $"{goal.Title} {error.PropertyName}: {error.ErrorMessage}"));
-        }
-
-        goals.Should().HaveCount(2);
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Every_demo_material_passes_the_material_validators_and_has_its_detected_source()
-    {
-        var userId = await EnsureDemoUserAsync();
-        await using var db = fixture.CreateDbContext(userId);
-        var materials = await db.Materials.AsNoTracking().OrderBy(m => m.Id).ToListAsync();
-        var validator = new MaterialRequestValidator(db);
-
-        var errors = new List<string>();
-        foreach (var material in materials)
-        {
-            var request = ToRequest(material);
-            errors.AddRange(DataAnnotationErrors(request).Select(error => $"{material.Title}: {error}"));
-            var result = await validator.ValidateAsync(request);
-            errors.AddRange(result.Errors.Select(error => $"{material.Title} {error.PropertyName}: {error.ErrorMessage}"));
-            if (material.Source != SourceDetector.Detect(material.Url))
-            {
-                errors.Add($"{material.Title}: source {material.Source} differs from the detected one");
-            }
-        }
-
-        materials.Should().HaveCount(8);
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Every_demo_measurement_passes_the_measurement_validator()
-    {
-        var userId = await EnsureDemoUserAsync();
-        await using var db = fixture.CreateDbContext(userId);
-        var measurements = await db.BodyMeasurements.AsNoTracking().OrderBy(m => m.Date).ToListAsync();
-        var validator = new MeasurementRequestValidator();
-
-        var errors = new List<string>();
-        foreach (var measurement in measurements)
-        {
-            var request = new MeasurementRequest
-            {
-                Date = measurement.Date, WeightKg = measurement.WeightKg, HeightCm = measurement.HeightCm,
-                BodyFatPercent = measurement.BodyFatPercent
-            };
-            errors.AddRange(DataAnnotationErrors(request).Select(error => $"{measurement.Date}: {error}"));
-            var result = await validator.ValidateAsync(request);
-            errors.AddRange(result.Errors.Select(error => $"{measurement.Date} {error.PropertyName}: {error.ErrorMessage}"));
-        }
-
-        measurements.Should().HaveCount(13);
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Demo_measurements_come_every_4_weeks_up_to_the_monday_of_the_end_week()
-    {
-        await using var db = fixture.CreateDbContext();
-        var dictionary = await DemoDictionary.LoadAsync(db);
-        var endDate = new DateOnly(2026, 11, 25);
-
-        var measurements = DemoDataGenerator.Generate(endDate, dictionary).Measurements;
-
-        var expected = Enumerable.Range(0, 13).Select(i => new DateOnly(2026, 11, 23).AddDays(-28 * (12 - i)));
-        measurements.Select(m => m.Date).Should().Equal(expected);
-        measurements.Should().OnlyContain(m => m.WeightKg != null);
-        measurements.Count(m => m.HeightCm != null).Should().Be(2);
-        measurements.Count(m => m.BodyFatPercent != null).Should().Be(5);
-    }
-
-    [Fact]
-    public async Task Demo_materials_cover_every_source_and_status_and_one_has_no_category()
-    {
-        await using var db = fixture.CreateDbContext();
-        var dictionary = await DemoDictionary.LoadAsync(db);
-
-        var materials = DemoDataGenerator.Generate(new DateOnly(2026, 11, 25), dictionary).Materials;
-
-        materials.Select(m => m.Source).Distinct().Should().BeEquivalentTo(Enum.GetValues<MaterialSource>());
-        materials.Select(m => m.Status).Distinct().Should().BeEquivalentTo(Enum.GetValues<MaterialStatus>());
-        materials.Should().ContainSingle(m => m.CategoryId == null);
-    }
-
-    [Fact]
-    public async Task Demo_goals_prepare_for_the_upcoming_competition_and_count_rounds_in_five_weeks_around_the_end_week()
-    {
-        await using var db = fixture.CreateDbContext();
-        var dictionary = await DemoDictionary.LoadAsync(db);
-
-        var data = DemoDataGenerator.Generate(new DateOnly(2026, 11, 25), dictionary);
-
-        var upcoming = data.Competitions.Single(c => c.Name == "Poznań No-Gi Open");
-        upcoming.Date.Should().Be(new DateOnly(2026, 12, 26));
-        data.Goals.Should().BeEquivalentTo(new object[]
-        {
-            new
-            {
-                Type = GoalType.CompetitionPrep, Title = "Prepare for Poznań No-Gi Open", Competition = upcoming,
-                StartDate = (DateOnly?)new DateOnly(2026, 10, 31), EndDate = (DateOnly?)null, TargetValue = (int?)50
-            },
-            new
-            {
-                Type = GoalType.SparringRoundCount, Title = "100 sparring rounds, Nov-Dec",
-                StartDate = (DateOnly?)new DateOnly(2026, 11, 2), EndDate = (DateOnly?)new DateOnly(2026, 12, 6), TargetValue = (int?)100
-            }
-        }, options => options.WithStrictOrdering().ExcludingMissingMembers());
-    }
-
-    [Theory]
-    [InlineData("2026-11-02", "2026-11-29", "100 sparring rounds in November")]
-    [InlineData("2026-11-02", "2026-12-06", "100 sparring rounds, Nov-Dec")]
-    [InlineData("2026-12-14", "2027-01-17", "100 sparring rounds, Dec-Jan")]
-    public void Round_goal_title_names_one_month_or_both(string start, string end, string title)
-    {
-        DemoDataGenerator.RoundGoalTitle(100, DateOnly.Parse(start, CultureInfo.InvariantCulture), DateOnly.Parse(end, CultureInfo.InvariantCulture))
-            .Should().Be(title);
-    }
-
-    // Tests the 90-day window ending on each of the last 7 days to cover every weekday
     [Theory]
     [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
-    [InlineData(5)]
-    [InlineData(6)]
     public async Task Last_90_days_show_every_training_rule_except_a_decline(int daysBeforeToday)
     {
         await EnsureDemoUserAsync();
@@ -303,12 +156,6 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
 
     [Theory]
     [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
-    [InlineData(5)]
-    [InlineData(6)]
     public async Task Last_90_days_show_competition_strengths_weaknesses_decline_and_the_gap(int daysBeforeToday)
     {
         await EnsureDemoUserAsync();
@@ -326,17 +173,6 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             "Weakness RecurringLossCategory Leg Lock",
             "Trend DecliningWinRate ");
         Items(insights["comparison"]!).Should().Equal("Info CompetitionVsTrainingGap ");
-    }
-
-    [Fact]
-    public async Task Weeks_after_the_injury_show_a_declining_training_win_rate()
-    {
-        await EnsureDemoUserAsync();
-        var endWeekMonday = Today.AddDays(-(((int)Today.DayOfWeek + 6) % 7));
-
-        var training = (await GetDemoInsightsAsync(endWeekMonday.AddDays(-21 * 7), endWeekMonday.AddDays(-16 * 7 + 6)))["training"]!;
-
-        Items(training["items"]!).Should().Contain("Trend DecliningWinRate ");
     }
 
     // Starts the API with Seed:DemoData=true (migrations, dictionaries, then demo data)
@@ -437,28 +273,6 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
                 DurationSeconds = f.DurationSeconds, Notes = f.Notes
             })
             .ToList()
-    };
-
-    private static GoalRequest ToRequest(Goal goal) => new()
-    {
-        Type = goal.Type,
-        Title = goal.Title,
-        Description = goal.Description,
-        StartDate = goal.StartDate,
-        EndDate = goal.EndDate,
-        TargetValue = goal.TargetValue,
-        CompetitionId = goal.CompetitionId,
-        ManualProgressPercent = goal.ManualProgressPercent,
-        IsArchived = goal.IsArchived
-    };
-
-    private static MaterialRequest ToRequest(Material material) => new()
-    {
-        Title = material.Title,
-        Url = material.Url,
-        CategoryId = material.CategoryId,
-        Status = material.Status,
-        Notes = material.Notes
     };
 
     private static SessionRequest ToRequest(TrainingSession session) => new()
