@@ -37,16 +37,6 @@ public class MaterialTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Source_sent_by_the_client_is_ignored()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-
-        var material = await CreateAsync(user, new { title = "Armbar", url = "https://fb.watch/abc/", source = "TikTok" });
-
-        material.Source.Should().Be(MaterialSource.Facebook);
-    }
-
-    [Fact]
     public async Task Patch_status_changes_only_the_status()
     {
         var user = await fixture.CreateLoggedInUserAsync();

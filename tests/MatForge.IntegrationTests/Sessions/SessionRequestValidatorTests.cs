@@ -35,6 +35,24 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
     }
 
     [Fact]
+    public async Task Unknown_activity_type_fails_on_activity_type_id()
+    {
+        var errors = await ValidateAsync(Other(UnknownId));
+
+        errors.Should().Equal("ActivityTypeId");
+    }
+
+    [Fact]
+    public async Task Unknown_character_fails_on_character_id()
+    {
+        var request = Grappling(await DisciplineIdAsync("bjj"), await FormatIdAsync("bjj", "gi"), UnknownId);
+
+        var errors = await ValidateAsync(request);
+
+        errors.Should().Equal("CharacterId");
+    }
+
+    [Fact]
     public async Task Club_of_another_user_gets_the_same_message_as_an_unknown_club()
     {
         var (_, clubId) = await AddUserWithClubAsync();

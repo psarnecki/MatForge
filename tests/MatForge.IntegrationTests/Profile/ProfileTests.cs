@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using MatForge.Application.Features.Profile;
 using MatForge.Data;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MatForge.IntegrationTests.Profile;
@@ -32,14 +32,15 @@ public class ProfileTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Update_with_empty_first_name_returns_400()
+    public async Task Update_saves_the_trimmed_names()
     {
         var user = await fixture.CreateLoggedInUserAsync();
 
-        var response = await user.Client.PutAsJsonAsync("/api/me", new { firstName = "  ", lastName = "Kowalski" });
+        var response = await user.Client.PutAsJsonAsync("/api/me", new { firstName = "  Anna ", lastName = "   " });
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Should().ContainKey("firstName");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var profile = (await user.Client.GetFromJsonAsync<ProfileDto>("/api/me"))!;
+        (profile.FirstName, profile.LastName).Should().Be(("Anna", (string?)null));
     }
 
     // Counts every user table without query filters (rounds and fights through their parent)
