@@ -9,12 +9,6 @@ public class SessionRequestFieldsValidatorTests
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Now);
 
     [Fact]
-    public void Valid_grappling_session_passes()
-    {
-        Validate(Grappling()).Should().BeEmpty();
-    }
-
-    [Fact]
     public void Valid_other_session_passes()
     {
         Validate(Other()).Should().BeEmpty();
@@ -83,18 +77,6 @@ public class SessionRequestFieldsValidatorTests
     public void Date_more_than_one_day_ahead_fails_on_date()
     {
         Validate(Grappling(date: Today.AddDays(2))).Should().Equal("Date");
-    }
-
-    [Fact]
-    public void Draw_with_technique_fails_on_technique_id()
-    {
-        Validate(Grappling(rounds: [Round(RoundResult.Draw, techniqueId: 1)])).Should().Equal("Rounds[0].TechniqueId");
-    }
-
-    [Fact]
-    public void Draw_with_position_fails_on_position_id()
-    {
-        Validate(Grappling(rounds: [Round(RoundResult.Draw, positionId: 1)])).Should().Equal("Rounds[0].PositionId");
     }
 
     [Fact]

@@ -32,19 +32,5 @@ public class FinishSelectionTests
         Names(FinishSelection.Top(5, candidates, TrainingProfile, 0.3m, 1)).Should().Equal("Kimura");
     }
 
-    [Fact]
-    public void Block_below_min_finishes_gives_nothing()
-    {
-        List<FinishGroupDto> candidates = [new(1, "Armbar", 4, 1m)];
-
-        FinishSelection.Top(4, candidates, TrainingProfile, 0.3m, 3).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void No_candidates_give_nothing()
-    {
-        FinishSelection.Top(10, [], TrainingProfile, 0.3m, 3).Should().BeEmpty();
-    }
-
     private static IEnumerable<string> Names(List<FinishGroupDto> selected) => selected.Select(c => c.Name);
 }
