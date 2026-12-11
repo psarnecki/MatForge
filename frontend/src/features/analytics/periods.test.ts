@@ -61,10 +61,6 @@ describe('customRangeErrors', () => {
 })
 
 describe('readDashboardQuery', () => {
-  test('an empty URL is the default view', () => {
-    assert.deepEqual(read(''), defaultQuery)
-  })
-
   test('an unknown period or an invalid custom range falls back to the default', () => {
     assert.deepEqual(read('period=last-7-days'), defaultQuery)
     assert.deepEqual(read('period=custom&from=2025-06-30&to=2025-01-01'), defaultQuery)

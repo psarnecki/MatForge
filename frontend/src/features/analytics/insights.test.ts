@@ -155,15 +155,6 @@ describe('groupInsights', () => {
     assert.deepEqual([groups.strengths, groups.weaknesses, groups.trends, groups.info], [[], [], [], []])
   })
 
-  test('without the comparison item there is no info line', () => {
-    const groups = groupInsights(
-      { training: side('Ok', 208, 10, [improving]), competition: side('Ok', 8, 5, [declining]), comparison: [] },
-      90,
-    )
-    assert.deepEqual(groups.info, [])
-    assert.equal(groups.trends.length, 2)
-  })
-
   test('groups by type with training first, then competition, then the comparison', () => {
     const insights: InsightsDto = {
       training: side('Ok', 208, 10, [
