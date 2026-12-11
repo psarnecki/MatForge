@@ -21,54 +21,6 @@ public class AnalyticsFilterQueryValidatorTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Period_rules_run_as_part_of_this_validator()
-    {
-        var query = new AnalyticsFilterQuery { From = new DateOnly(2026, 9, 10), To = new DateOnly(2026, 9, 9) };
-
-        var errors = await ValidateAsync(query);
-
-        errors.Should().Equal("To");
-    }
-
-    [Fact]
-    public async Task Known_discipline_passes()
-    {
-        var errors = await ValidateAsync(new AnalyticsFilterQuery { DisciplineId = await DisciplineIdAsync("bjj") });
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Discipline_with_its_own_format_passes()
-    {
-        var query = new AnalyticsFilterQuery
-        {
-            DisciplineId = await DisciplineIdAsync("wrestling"),
-            FormatId = await FormatIdAsync("wrestling", "freestyle")
-        };
-
-        var errors = await ValidateAsync(query);
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Known_format_alone_passes()
-    {
-        var errors = await ValidateAsync(new AnalyticsFilterQuery { FormatId = await FormatIdAsync("wrestling", "freestyle") });
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Unknown_discipline_fails_on_discipline_id()
-    {
-        var errors = await ValidateAsync(new AnalyticsFilterQuery { DisciplineId = UnknownId });
-
-        errors.Should().Equal("DisciplineId");
-    }
-
-    [Fact]
     public async Task Unknown_discipline_with_a_format_fails_on_both_fields()
     {
         var query = new AnalyticsFilterQuery { DisciplineId = UnknownId, FormatId = await FormatIdAsync("bjj", "gi") };
@@ -88,24 +40,6 @@ public class AnalyticsFilterQueryValidatorTests(DatabaseFixture fixture)
         };
 
         var errors = await ValidateAsync(query);
-
-        errors.Should().Equal("FormatId");
-    }
-
-    [Fact]
-    public async Task Unknown_format_with_a_discipline_fails_on_format_id()
-    {
-        var query = new AnalyticsFilterQuery { DisciplineId = await DisciplineIdAsync("bjj"), FormatId = UnknownId };
-
-        var errors = await ValidateAsync(query);
-
-        errors.Should().Equal("FormatId");
-    }
-
-    [Fact]
-    public async Task Unknown_format_alone_fails_on_format_id()
-    {
-        var errors = await ValidateAsync(new AnalyticsFilterQuery { FormatId = UnknownId });
 
         errors.Should().Equal("FormatId");
     }

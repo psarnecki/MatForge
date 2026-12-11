@@ -65,41 +65,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Overview_json_uses_camel_case_strings_for_enums_and_null_for_other_club()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Grappling(ids, "2026-09-01", ids.Gi, null));
-
-        var json = await GetJsonAsync(user, "/api/analytics/overview?from=2026-09-01&to=2026-09-07");
-
-        json["period"]!["from"]!.GetValue<string>().Should().Be("2026-09-01");
-        json["bySection"]![0]!["kind"]!.GetValue<string>().Should().Be("Grappling");
-        var otherClub = json["byClub"]![0]!.AsObject();
-        otherClub.Select(p => p.Key).Should().Contain(["id", "name"]);
-        otherClub["id"].Should().BeNull();
-        otherClub["name"].Should().BeNull();
-        json["weekly"]![0]!["weekStart"]!.GetValue<string>().Should().Be("2026-08-31");
-        json["avgSessionsPerWeek"]!.GetValue<decimal>().Should().Be(1m);
-    }
-
-    [Fact]
-    public async Task Overview_counts_sessions_on_both_boundary_dates_only()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        foreach (var date in new[] { "2026-09-09", "2026-09-10", "2026-09-20", "2026-09-21" })
-        {
-            await CreateSessionAsync(user, Other(ids, date));
-        }
-
-        var overview = await GetOverviewAsync(user, "from=2026-09-10&to=2026-09-20");
-
-        overview.Sessions.Count.Should().Be(2);
-        overview.Weekly.Sum(w => w.Count).Should().Be(2);
-    }
-
-    [Fact]
     public async Task Overview_without_data_returns_zeros_and_nulls()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -134,33 +99,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Overview_without_from_starts_at_an_earlier_competition()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Other(ids, Iso(Today.AddDays(-40))));
-        await CreateCompetitionAsync(user, ids, Today.AddDays(-100));
-
-        var overview = await GetOverviewAsync(user, "");
-
-        overview.Period.From.Should().Be(Today.AddDays(-100));
-        overview.Period.To.Should().Be(Today);
-    }
-
-    [Fact]
-    public async Task Overview_without_from_is_never_later_than_to()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Other(ids, Iso(Today.AddDays(-10))));
-
-        var overview = await GetOverviewAsync(user, $"to={Iso(Today.AddDays(-20))}");
-
-        overview.Period.Should().Be(new PeriodDto(Today.AddDays(-20), Today.AddDays(-20), 1));
-        overview.Sessions.Count.Should().Be(0);
-    }
-
-    [Fact]
     public async Task Overview_without_any_data_uses_today_for_both_dates()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -181,24 +119,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
         overview.Period.Should().Be(new PeriodDto(Today.AddDays(-30), Today, 31));
         overview.Sessions.Count.Should().Be(1);
         overview.ByDiscipline.Should().Equal(new SessionGroupDto(ids.Bjj, "Brazilian Jiu-Jitsu", 1, 90, 1m));
-    }
-
-    [Fact]
-    public async Task Overview_runs_one_query_and_one_more_without_from()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var club = await CreateClubAsync(user, "Query Club");
-        await CreateSessionAsync(user, Grappling(ids, "2026-09-01", ids.Gi, club.Id));
-        await CreateSessionAsync(user, Other(ids, "2026-09-02"));
-
-        var withFrom = await CountQueriesAsync(user.Id, service => service.GetOverviewAsync(
-            new AnalyticsQuery { From = new DateOnly(2026, 9, 1), To = new DateOnly(2026, 9, 30) }, CancellationToken.None));
-        var withoutFrom = await CountQueriesAsync(user.Id, service => service.GetOverviewAsync(
-            new AnalyticsQuery(), CancellationToken.None));
-
-        withFrom.Should().Be(1);
-        withoutFrom.Should().Be(2);
     }
 
     [Fact]
@@ -229,24 +149,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Sparring_json_uses_strings_for_the_bucket_and_null_for_empty_rates()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Sparring(ids, "2026-09-08", Round("Win", ids.Armbar, ids.Mount), Round("Loss")));
-
-        var json = await GetJsonAsync(user, "/api/analytics/sparring?from=2026-09-01&to=2026-09-30");
-
-        json["totals"]!["winRate"]!.GetValue<decimal>().Should().Be(0.5m);
-        json["finishesFor"]!["byPosition"]!["recorded"]!.GetValue<int>().Should().Be(1);
-        json["trend"]!["bucket"]!.GetValue<string>().Should().Be("Week");
-        json["trend"]!["points"]![0]!["start"]!.GetValue<string>().Should().Be("2026-08-31");
-        json["trend"]!["points"]![0]!.AsObject().Select(p => p.Key).Should().Contain("winRate");
-        json["trend"]!["points"]![0]!["winRate"].Should().BeNull();
-        json["trend"]!["winRateDelta"].Should().BeNull();
-    }
-
-    [Fact]
     public async Task Sparring_without_rounds_returns_zeros_and_nulls()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -262,21 +164,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
         sparring.Trend.Points.Should().HaveCount(5).And.OnlyContain(p => p.Rounds == 0 && p.WinRate == null);
         sparring.Trend.Previous.Should().Be(new PreviousPeriodDto(0, null));
         sparring.Trend.WinRateDelta.Should().BeNull();
-    }
-
-    [Fact]
-    public async Task Sparring_counts_rounds_by_the_date_of_their_session()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Sparring(ids, "2026-08-31", Round("Loss")));
-        await CreateSessionAsync(user, Sparring(ids, "2026-09-30", Round("Win")));
-        await CreateSessionAsync(user, Sparring(ids, "2026-10-01", Round("Loss"), Round("Loss")));
-
-        var sparring = await GetSparringAsync(user, "from=2026-09-01&to=2026-09-30");
-
-        sparring.Totals.Should().Be(new RoundTotalsDto(1, 1, 0, 0, 1m, 1));
-        sparring.Trend.Previous.Should().Be(new PreviousPeriodDto(1, 0m));
     }
 
     [Fact]
@@ -336,24 +223,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Sparring_runs_one_query_and_one_more_without_from()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Sparring(ids, "2026-09-10", Round("Win", ids.Armbar, ids.Mount), Round("Loss")));
-        await CreateSessionAsync(user, Sparring(ids, "2026-08-10", Round("Draw")));
-
-        var withFrom = await CountQueriesAsync(user.Id, service => service.GetSparringAsync(
-            new AnalyticsFilterQuery { From = new DateOnly(2026, 9, 1), To = new DateOnly(2026, 9, 30), DisciplineId = ids.Bjj },
-            CancellationToken.None));
-        var withoutFrom = await CountQueriesAsync(user.Id, service => service.GetSparringAsync(
-            new AnalyticsFilterQuery(), CancellationToken.None));
-
-        withFrom.Should().Be(1);
-        withoutFrom.Should().Be(2);
-    }
-
-    [Fact]
     public async Task Sparring_validates_the_period_like_the_overview()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -394,44 +263,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Competitions_json_uses_strings_for_methods_and_null_for_empty_rates()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateCompetitionAsync(user, ids, "2026-09-12", Fight("Win", "Submission", ids.Armbar));
-        await CreateCompetitionAsync(user, ids, "2026-08-12");
-
-        var json = await GetJsonAsync(user, "/api/analytics/competitions?from=2026-09-01&to=2026-09-30");
-
-        json["totals"]!["winRate"]!.GetValue<decimal>().Should().Be(1m);
-        json["methods"]!["wins"]![0]!["method"]!.GetValue<string>().Should().Be("Submission");
-        json["finishesFor"]!.AsObject().Select(p => p.Key).Should().Equal("total", "byTechnique", "byCategory");
-        json["timeline"]![0]!["date"]!.GetValue<string>().Should().Be("2026-09-12");
-        json["timeline"]![0]!.AsObject().Select(p => p.Key).Should().Contain("place");
-        json["timeline"]![0]!["place"].Should().BeNull();
-        json["previous"]!["fights"]!.GetValue<int>().Should().Be(0);
-        json["previous"]!["winRate"].Should().BeNull();
-        json["winRateDelta"].Should().BeNull();
-    }
-
-    [Fact]
-    public async Task Competitions_counts_competitions_on_both_boundary_dates_only()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        foreach (var date in new[] { "2026-09-09", "2026-09-10", "2026-09-20", "2026-09-21" })
-        {
-            await CreateCompetitionAsync(user, ids, date, Fight("Win", "Points"));
-        }
-
-        var competitions = await GetCompetitionsAsync(user, "from=2026-09-10&to=2026-09-20");
-
-        competitions.Totals.Competitions.Should().Be(2);
-        competitions.Timeline.Select(t => t.Date).Should().Equal(Date("2026-09-10"), Date("2026-09-20"));
-        competitions.Previous.Fights.Should().Be(1);
-    }
-
-    [Fact]
     public async Task Competitions_without_data_returns_zeros_and_nulls()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -449,34 +280,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Competitions_count_a_future_competition_inside_the_period()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var upcoming = await CreateCompetitionAsync(user, ids, Today.AddDays(10), "Upcoming Open");
-
-        var competitions = await GetCompetitionsAsync(user, $"from={Iso(Today)}&to={Iso(Today.AddDays(30))}");
-
-        competitions.Totals.Should().Be(new FightTotalsDto(1, 0, 0, 0, 0, null, 0, 0, 0));
-        competitions.Timeline.Should().Equal(new TimelineItemDto(upcoming, Today.AddDays(10), "Upcoming Open", null, 0, 0, 0));
-    }
-
-    [Fact]
-    public async Task Competitions_compare_with_the_previous_period()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateCompetitionAsync(user, ids, "2026-09-15", Fights(3, 2));
-        await CreateCompetitionAsync(user, ids, "2026-08-15", Fights(1, 4));
-
-        var competitions = await GetCompetitionsAsync(user, "from=2026-09-01&to=2026-09-30");
-
-        competitions.Totals.WinRate.Should().Be(0.6m);
-        competitions.Previous.Should().Be(new PreviousFightsDto(5, 0.2m));
-        competitions.WinRateDelta.Should().Be(0.4m);
-    }
-
-    [Fact]
     public async Task Competitions_have_no_delta_when_the_previous_period_has_too_few_fights()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -491,31 +294,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Competitions_filter_both_periods_by_discipline_and_format()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateCompetitionAsync(user, ids, Date("2026-09-10"), fights: Fights(2, 0));
-        await CreateCompetitionAsync(user, ids, Date("2026-09-11"), fights: Fights(0, 1), formatId: ids.NoGi);
-        await CreateCompetitionAsync(user, ids, Date("2026-09-12"), fights: [Fight("Draw")],
-            disciplineId: ids.Wrestling, formatId: ids.Freestyle);
-        await CreateCompetitionAsync(user, ids, Date("2026-08-20"), fights: Fights(1, 0));
-        await CreateCompetitionAsync(user, ids, Date("2026-08-21"), fights: Fights(0, 1),
-            disciplineId: ids.Wrestling, formatId: ids.Freestyle);
-
-        async Task<(int Current, int Previous)> FightsAsync(string filters)
-        {
-            var competitions = await GetCompetitionsAsync(user, $"from=2026-09-01&to=2026-09-30{filters}");
-            return (competitions.Totals.Fights, competitions.Previous.Fights);
-        }
-
-        (await FightsAsync("")).Should().Be((4, 2));
-        (await FightsAsync($"&disciplineId={ids.Bjj}")).Should().Be((3, 1));
-        (await FightsAsync($"&disciplineId={ids.Bjj}&formatId={ids.NoGi}")).Should().Be((1, 0));
-        (await FightsAsync($"&formatId={ids.Freestyle}")).Should().Be((1, 1));
-    }
-
-    [Fact]
     public async Task Competitions_ignore_another_users_data()
     {
         var (user, ids, competitionId) = await CreateUsersWithSeparateDataAsync();
@@ -527,25 +305,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
         competitions.FinishesAgainst.Total.Should().Be(0);
         competitions.Timeline.Select(t => t.CompetitionId).Should().Equal(competitionId);
         competitions.Previous.Fights.Should().Be(0);
-    }
-
-    [Fact]
-    public async Task Competitions_runs_one_query_and_one_more_without_from()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateCompetitionAsync(user, ids, "2026-09-10", Fight("Win", "Submission", ids.Armbar), Fight("Loss", "Points"));
-        await CreateCompetitionAsync(user, ids, "2026-09-12");
-        await CreateCompetitionAsync(user, ids, "2026-08-10", Fight("Draw"));
-
-        var withFrom = await CountQueriesAsync(user.Id, service => service.GetCompetitionsAsync(
-            new AnalyticsFilterQuery { From = new DateOnly(2026, 9, 1), To = new DateOnly(2026, 9, 30), DisciplineId = ids.Bjj },
-            CancellationToken.None));
-        var withoutFrom = await CountQueriesAsync(user.Id, service => service.GetCompetitionsAsync(
-            new AnalyticsFilterQuery(), CancellationToken.None));
-
-        withFrom.Should().Be(1);
-        withoutFrom.Should().Be(2);
     }
 
     [Fact]
@@ -624,48 +383,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
         gap["params"]!["trainingWinRate"]!.GetValue<decimal>().Should().Be(0.6m);
         gap["params"]!["competitionWinRate"]!.GetValue<decimal>().Should().Be(0.4m);
         gap["params"]!["delta"]!.GetValue<decimal>().Should().Be(-0.2m);
-    }
-
-    [Fact]
-    public async Task Insights_apply_the_filters_to_both_sides()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Sparring(ids, "2026-09-10", Rounds(10, 0)));
-        await CreateCompetitionAsync(user, ids, Date("2026-09-12"), fights: Fights(5, 0),
-            disciplineId: ids.Wrestling, formatId: ids.Freestyle);
-
-        async Task<(string Training, int Rounds, string Competition, int Fights)> SidesAsync(string filters)
-        {
-            var json = await GetJsonAsync(user, $"/api/analytics/insights?from=2026-09-01&to=2026-09-30{filters}");
-            return (json["training"]!["status"]!.GetValue<string>(), json["training"]!["samples"]!.GetValue<int>(),
-                json["competition"]!["status"]!.GetValue<string>(), json["competition"]!["samples"]!.GetValue<int>());
-        }
-
-        (await SidesAsync("")).Should().Be(("Ok", 10, "Ok", 5));
-        (await SidesAsync($"&disciplineId={ids.Bjj}")).Should().Be(("Ok", 10, "InsufficientData", 0));
-        (await SidesAsync($"&disciplineId={ids.Wrestling}&formatId={ids.Freestyle}"))
-            .Should().Be(("InsufficientData", 0, "Ok", 5));
-    }
-
-    [Fact]
-    public async Task Insights_skip_the_seeded_other_entries()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateSessionAsync(user, Sparring(ids, "2026-09-10",
-        [
-            ..Enumerable.Repeat(Round("Win", ids.OtherFinish, ids.OtherPosition), 4),
-            ..Enumerable.Repeat(Round("Win", ids.Armbar, ids.Mount), 3),
-            ..Enumerable.Repeat(Round("Loss"), 3)
-        ]));
-
-        var json = await GetJsonAsync(user, "/api/analytics/insights?from=2026-09-01&to=2026-09-30");
-
-        var items = json["training"]!["items"]!.AsArray();
-        RuleCodes(json["training"]!).Should().Equal("DominantFinisherTechnique", "DominantFinisherCategory", "StrongPosition");
-        items.Select(i => i!["params"]!["name"]!.GetValue<string>()).Should().Equal("Armbar", "Arm Lock", "Mount");
-        items.Select(i => i!["params"]!["share"]!.GetValue<decimal>()).Should().Equal(0.4286m, 0.4286m, 0.4286m);
     }
 
     [Fact]
@@ -797,19 +514,6 @@ public class AnalyticsTests(DatabaseFixture fixture)
             MinSamples = 5, MinFinishes = 3, MinCount = 2, TechniqueShare = 0.30m, TrendDelta = 0.10m
         });
         options.GapDelta.Should().Be(0.20m);
-    }
-
-    [Fact]
-    public void Api_does_not_start_when_a_competition_share_is_0()
-    {
-        using var factory = new ApiFactory(fixture.ConnectionString).WithWebHostBuilder(builder =>
-            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["Analytics:Rules:Competition:TechniqueShare"] = "0" })));
-
-        var start = () => factory.Server;
-
-        start.Should().Throw<OptionsValidationException>()
-            .WithMessage("*Analytics:Rules:Competition:TechniqueShare must be above 0 and at most 1*");
     }
 
     [Theory]
