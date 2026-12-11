@@ -33,6 +33,18 @@ public class SessionRequestFieldsValidatorTests
     }
 
     [Fact]
+    public void Grappling_without_format_fails_on_format_id()
+    {
+        Validate(Grappling(formatId: null)).Should().Equal("FormatId");
+    }
+
+    [Fact]
+    public void Grappling_with_activity_type_fails_on_activity_type_id()
+    {
+        Validate(Grappling(activityTypeId: 1)).Should().Equal("ActivityTypeId");
+    }
+
+    [Fact]
     public void Other_without_activity_type_fails_on_activity_type_id()
     {
         Validate(Other(activityTypeId: null)).Should().Equal("ActivityTypeId");
@@ -42,6 +54,22 @@ public class SessionRequestFieldsValidatorTests
     public void Other_with_rounds_fails_on_rounds()
     {
         Validate(Other(rounds: [Round(RoundResult.Win)])).Should().Equal("Rounds");
+    }
+
+    [Theory]
+    [InlineData("DisciplineId")]
+    [InlineData("FormatId")]
+    [InlineData("CharacterId")]
+    [InlineData("ClubId")]
+    public void Other_with_a_grappling_field_fails_on_that_field(string field)
+    {
+        var request = Other(
+            disciplineId: field == "DisciplineId" ? 1 : null,
+            formatId: field == "FormatId" ? 1 : null,
+            characterId: field == "CharacterId" ? 1 : null,
+            clubId: field == "ClubId" ? 1 : null);
+
+        Validate(request).Should().Equal(field);
     }
 
     [Theory]
