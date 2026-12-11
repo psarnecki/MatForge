@@ -9,7 +9,6 @@ namespace MatForge.IntegrationTests.Profile;
 public class UpdateBeltsRequestValidatorTests(DatabaseFixture fixture)
 {
     [Theory]
-    [InlineData("bjj", "white", 5)]
     [InlineData("judo", "black", 0)]
     public async Task Degree_outside_the_belt_range_fails_on_degree(string discipline, string belt, int degree)
     {

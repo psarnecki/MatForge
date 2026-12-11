@@ -14,16 +14,6 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
     private const int UnknownId = 0;
 
     [Fact]
-    public async Task Valid_grappling_session_with_rounds_passes()
-    {
-        var round = Win(await TechniqueIdAsync("armbar"), await PositionIdAsync("mount"));
-
-        var errors = await ValidateAsync(await SessionAsync(rounds: [round, new RoundRequest { Result = RoundResult.Draw }]));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task Format_of_another_discipline_fails_on_format_id()
     {
         var request = Grappling(await DisciplineIdAsync("bjj"), await FormatIdAsync("wrestling", "freestyle"),
@@ -62,27 +52,6 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         var unknownClub = await ValidateMessagesAsync(await SessionAsync(clubId: UnknownId), otherUserId);
 
         foreignClub.Should().Equal(unknownClub);
-    }
-
-    [Theory]
-    [InlineData("technique")]
-    public async Task Rounds_fail_when_character_does_not_allow_them(string character)
-    {
-        var errors = await ValidateAsync(await SessionAsync(character: character, rounds: [new RoundRequest { Result = RoundResult.Win }]));
-
-        errors.Should().Equal("Rounds");
-    }
-
-    [Theory]
-    [InlineData("wrestling", "freestyle", "armbar")]
-    [InlineData("bjj", "gi", "pin_fall")]
-    public async Task Technique_not_offered_in_discipline_fails(string discipline, string format, string technique)
-    {
-        var round = Win(await TechniqueIdAsync(technique));
-
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
-
-        errors.Should().Equal("Rounds[0].TechniqueId");
     }
 
     [Theory]

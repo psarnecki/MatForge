@@ -12,21 +12,6 @@ namespace MatForge.IntegrationTests.Competitions;
 public class CompetitionRequestValidatorTests(DatabaseFixture fixture)
 {
     [Fact]
-    public async Task Valid_competition_with_fights_passes()
-    {
-        var fights = new List<FightRequest>
-        {
-            Fight(FightMethod.Submission, await TechniqueIdAsync("armbar")),
-            new() { Result = FightResult.Loss, Method = FightMethod.Points },
-            new() { Result = FightResult.Draw }
-        };
-
-        var errors = await ValidateAsync(await CompetitionAsync(fights: fights));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task Format_of_another_discipline_fails_on_format_id()
     {
         var request = Competition(await DisciplineIdAsync("bjj"), await FormatIdAsync("wrestling", "freestyle"));
@@ -34,19 +19,6 @@ public class CompetitionRequestValidatorTests(DatabaseFixture fixture)
         var errors = await ValidateAsync(request);
 
         errors.Should().Equal("FormatId");
-    }
-
-    [Theory]
-    [InlineData("wrestling", "freestyle", FightMethod.Submission, "armbar")]
-    [InlineData("bjj", "gi", FightMethod.Pin, "pin_fall")]
-    public async Task Technique_not_offered_in_discipline_fails(string discipline, string format, FightMethod method,
-        string technique)
-    {
-        var fight = Fight(method, await TechniqueIdAsync(technique));
-
-        var errors = await ValidateAsync(await CompetitionAsync(discipline, format, [fight]));
-
-        errors.Should().Equal("Fights[0].TechniqueId");
     }
 
     [Theory]

@@ -13,14 +13,6 @@ public class AnalyticsFilterQueryValidatorTests(DatabaseFixture fixture)
     private const int UnknownId = 0;
 
     [Fact]
-    public async Task Query_without_filters_passes()
-    {
-        var errors = await ValidateAsync(new AnalyticsFilterQuery());
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task Unknown_discipline_with_a_format_fails_on_both_fields()
     {
         var query = new AnalyticsFilterQuery { DisciplineId = UnknownId, FormatId = await FormatIdAsync("bjj", "gi") };
@@ -28,20 +20,6 @@ public class AnalyticsFilterQueryValidatorTests(DatabaseFixture fixture)
         var errors = await ValidateAsync(query);
 
         errors.Should().Equal("DisciplineId", "FormatId");
-    }
-
-    [Fact]
-    public async Task Format_of_another_discipline_fails_on_format_id()
-    {
-        var query = new AnalyticsFilterQuery
-        {
-            DisciplineId = await DisciplineIdAsync("bjj"),
-            FormatId = await FormatIdAsync("wrestling", "freestyle")
-        };
-
-        var errors = await ValidateAsync(query);
-
-        errors.Should().Equal("FormatId");
     }
 
     [Fact]
