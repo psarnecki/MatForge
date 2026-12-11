@@ -66,11 +66,10 @@ public class SessionRequestFieldsValidatorTests
         Validate(request).Should().Equal(field);
     }
 
-    [Theory]
-    [InlineData(1)]
-    public void Date_up_to_one_day_ahead_passes(int daysFromToday)
+    [Fact]
+    public void Date_up_to_one_day_ahead_passes()
     {
-        Validate(Grappling(date: Today.AddDays(daysFromToday))).Should().BeEmpty();
+        Validate(Grappling(date: Today.AddDays(1))).Should().BeEmpty();
     }
 
     [Fact]

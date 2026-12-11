@@ -17,11 +17,10 @@ public class GoalRequestFieldsValidatorTests
         [GoalType.Manual] = ["ManualProgressPercent"]
     };
 
-    [Theory]
-    [InlineData(GoalType.TrainingCount)]
-    public void Count_goal_with_a_period_and_a_target_passes(GoalType type)
+    [Fact]
+    public void Count_goal_with_a_period_and_a_target_passes()
     {
-        Validate(Goal(type, October1, October31, target: 20)).Should().BeEmpty();
+        Validate(Goal(GoalType.TrainingCount, October1, October31, target: 20)).Should().BeEmpty();
     }
 
     [Fact]

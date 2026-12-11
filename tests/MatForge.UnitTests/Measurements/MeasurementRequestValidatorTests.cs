@@ -19,9 +19,8 @@ public class MeasurementRequestValidatorTests
         Validate(Measurement(weight: 81.255m)).Should().Equal("WeightKg");
     }
 
-    private static MeasurementRequest Measurement(decimal? weight = null, decimal? height = null, decimal? bodyFat = null,
-        DateOnly? date = null) =>
-        new() { Date = date ?? Today.AddDays(-1), WeightKg = weight, HeightCm = height, BodyFatPercent = bodyFat };
+    private static MeasurementRequest Measurement(decimal? weight = null, decimal? height = null, decimal? bodyFat = null) =>
+        new() { Date = Today.AddDays(-1), WeightKg = weight, HeightCm = height, BodyFatPercent = bodyFat };
 
     private static List<string> Validate(MeasurementRequest request) =>
         new MeasurementRequestValidator().Validate(request).Errors.Select(e => e.PropertyName).ToList();

@@ -14,11 +14,10 @@ public class DateBucketsTests
         DateBuckets.Start(Date(date), Bucket.Week).Should().Be(Date("2026-08-31"));
     }
 
-    [Theory]
-    [InlineData("2024-02-29", "2024-02-01")]
-    public void Month_starts_on_the_first(string date, string start)
+    [Fact]
+    public void Month_starts_on_the_first()
     {
-        DateBuckets.Start(Date(date), Bucket.Month).Should().Be(Date(start));
+        DateBuckets.Start(Date("2024-02-29"), Bucket.Month).Should().Be(Date("2024-02-01"));
     }
 
     [Theory]

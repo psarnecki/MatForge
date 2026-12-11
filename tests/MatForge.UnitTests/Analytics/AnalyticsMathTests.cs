@@ -32,7 +32,7 @@ public class AnalyticsMathTests
     [Theory]
     [InlineData(12, 20, 7, 15, "0.1333")]
     [InlineData(7, 15, 12, 20, "-0.1333")]
-    public void Rate_difference_subtracts_the_unrounded_rates_and_rounds_once(int wins, int total, int otherWins,
+    public void Rate_difference_is_current_minus_other_rounded_to_4_decimals(int wins, int total, int otherWins,
         int otherTotal, string expected)
     {
         AnalyticsMath.RateDifference(wins, total, otherWins, otherTotal).Should().Be(Number(expected));

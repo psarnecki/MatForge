@@ -128,15 +128,14 @@ public class GoalCalculatorTests
         progress.Should().Be(new GoalProgress(5, null, state, daysRemaining));
     }
 
-    [Theory]
-    [InlineData(40, "0.4", GoalState.InProgress)]
-    public void Manual_goal_has_no_current_value_and_uses_the_percent(int percent, string expected, GoalState state)
+    [Fact]
+    public void Manual_goal_has_no_current_value_and_uses_the_percent()
     {
-        var goal = ManualGoal(percent, endDate: "2026-12-31");
+        var goal = ManualGoal(40, endDate: "2026-12-31");
 
         var progress = GoalCalculator.Calculate(goal, DailySessions("2026-11-01", 5), Date("2026-11-28"));
 
-        progress.Should().Be(new GoalProgress(null, decimal.Parse(expected, CultureInfo.InvariantCulture), state, 33));
+        progress.Should().Be(new GoalProgress(null, 0.4m, GoalState.InProgress, 33));
     }
 
     [Fact]
