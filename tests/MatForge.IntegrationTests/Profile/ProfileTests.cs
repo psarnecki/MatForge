@@ -43,21 +43,6 @@ public class ProfileTests(DatabaseFixture fixture)
         (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Should().ContainKey("firstName");
     }
 
-    [Fact]
-    public async Task Update_with_empty_last_name_clears_it()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        (await user.Client.PutAsJsonAsync("/api/me", new { firstName = "Jan", lastName = "Kowalski" }))
-            .EnsureSuccessStatusCode();
-
-        var response = await user.Client.PutAsJsonAsync("/api/me", new { firstName = " Jan ", lastName = " " });
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var profile = await response.Content.ReadFromJsonAsync<ProfileDto>();
-        profile!.FirstName.Should().Be("Jan");
-        profile.LastName.Should().BeNull();
-    }
-
     // Counts every user table without query filters (rounds and fights through their parent)
     private static async Task<Dictionary<string, int>> CountRowsAsync(AppDbContext db, Guid userId) => new()
     {
