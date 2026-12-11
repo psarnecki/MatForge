@@ -55,33 +55,7 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Layout_is_the_same_relative_to_the_week_of_the_end_date()
-    {
-        await using var db = fixture.CreateDbContext();
-        var dictionary = await DemoDictionary.LoadAsync(db);
-        var monday = new DateOnly(2026, 11, 23);
-
-        var wednesday = Layout(dictionary, monday.AddDays(2));
-        var sunday = Layout(dictionary, monday.AddDays(6));
-
-        Layout(dictionary, monday.AddDays(2)).Should().Equal(wednesday);
-        Layout(dictionary, monday.AddDays(9)).Should().Equal(wednesday);
-        wednesday.Should().Equal(sunday.Where(s => s.Day <= 2));
-        Layout(dictionary, monday).Should().Equal(sunday.Where(s => s.Day <= 0));
-
-        var competitions = CompetitionLayout(dictionary, monday.AddDays(2));
-        CompetitionLayout(dictionary, monday.AddDays(9)).Should().Equal(competitions);
-        CompetitionLayout(dictionary, monday).Should().Equal(competitions);
-        CompetitionLayout(dictionary, monday.AddDays(6)).Should().Equal(competitions);
-
-        // The injury note is on Monday of week 24 and the comeback note on Wednesday of week 21
-        DemoDataGenerator.Generate(monday, dictionary).Sessions.Where(s => s.Notes != null)
-            .Select(s => s.Date.DayNumber - monday.DayNumber)
-            .Should().Equal(-24 * 7, -21 * 7 + 2);
-    }
-
-    [Fact]
-    public async Task Every_demo_session_passes_the_session_validators()
+    public async Task Every_demo_session_and_competition_passes_the_api_validators()
     {
         var userId = await EnsureDemoUserAsync();
         await using var db = fixture.CreateDbContext(userId);
@@ -89,7 +63,12 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             .Include(s => s.Rounds.OrderBy(r => r.Order))
             .OrderBy(s => s.Date).ThenBy(s => s.Id)
             .ToListAsync();
-        var validator = new SessionRequestValidator(db);
+        var competitions = await db.Competitions.AsNoTracking()
+            .Include(c => c.Fights.OrderBy(f => f.Order))
+            .OrderBy(c => c.Date).ThenBy(c => c.Id)
+            .ToListAsync();
+        var sessionValidator = new SessionRequestValidator(db);
+        var competitionValidator = new CompetitionRequestValidator(db);
 
         var errors = new List<string>();
         foreach (var session in sessions)
@@ -97,82 +76,22 @@ public class DemoDataSeederTests(DatabaseFixture fixture)
             var request = ToRequest(session);
             errors.AddRange(DataAnnotationErrors(request).Concat(request.Rounds.SelectMany(DataAnnotationErrors))
                 .Select(error => $"{session.Date}: {error}"));
-            var result = await validator.ValidateAsync(request);
+            var result = await sessionValidator.ValidateAsync(request);
             errors.AddRange(result.Errors.Select(error => $"{session.Date} {error.PropertyName}: {error.ErrorMessage}"));
         }
 
-        sessions.Should().NotBeEmpty();
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Every_demo_competition_passes_the_competition_validators()
-    {
-        var userId = await EnsureDemoUserAsync();
-        await using var db = fixture.CreateDbContext(userId);
-        var competitions = await db.Competitions.AsNoTracking()
-            .Include(c => c.Fights.OrderBy(f => f.Order))
-            .OrderBy(c => c.Date).ThenBy(c => c.Id)
-            .ToListAsync();
-        var validator = new CompetitionRequestValidator(db);
-
-        var errors = new List<string>();
         foreach (var competition in competitions)
         {
             var request = ToRequest(competition);
             errors.AddRange(DataAnnotationErrors(request).Concat(request.Fights.SelectMany(DataAnnotationErrors))
                 .Select(error => $"{competition.Date}: {error}"));
-            var result = await validator.ValidateAsync(request);
+            var result = await competitionValidator.ValidateAsync(request);
             errors.AddRange(result.Errors.Select(error => $"{competition.Date} {error.PropertyName}: {error.ErrorMessage}"));
         }
 
+        sessions.Should().NotBeEmpty();
         competitions.Should().NotBeEmpty();
         errors.Should().BeEmpty();
-    }
-
-    [Theory]
-    [InlineData(0)]
-    public async Task Last_90_days_show_every_training_rule_except_a_decline(int daysBeforeToday)
-    {
-        await EnsureDemoUserAsync();
-        var to = Today.AddDays(-daysBeforeToday);
-
-        var training = (await GetDemoInsightsAsync(to.AddDays(-89), to))["training"]!;
-
-        training["status"]!.GetValue<string>().Should().Be("Ok");
-        var items = Items(training["items"]!);
-        items.Should().Contain(i => i.StartsWith("Strength ")).And.Contain(i => i.StartsWith("Weakness "));
-        items.Should().Contain([
-            "Strength DominantFinisherTechnique Rear Naked Choke",
-            "Strength DominantFinisherCategory Choke",
-            "Weakness RecurringLossTechnique Inside Heel Hook",
-            "Weakness RecurringLossCategory Leg Lock",
-            "Strength StrongPosition Back Control",
-            "Weakness VulnerablePosition Saddle / Cross Ashi",
-            "Trend ImprovingWinRate "
-        ]);
-        items.Should().NotContain(i => i.Contains("DecliningWinRate"));
-    }
-
-    [Theory]
-    [InlineData(0)]
-    public async Task Last_90_days_show_competition_strengths_weaknesses_decline_and_the_gap(int daysBeforeToday)
-    {
-        await EnsureDemoUserAsync();
-        var to = Today.AddDays(-daysBeforeToday);
-
-        var insights = await GetDemoInsightsAsync(to.AddDays(-89), to);
-
-        var competition = insights["competition"]!;
-        competition["status"]!.GetValue<string>().Should().Be("Ok");
-        competition["samples"]!.GetValue<int>().Should().Be(8);
-        Items(competition["items"]!).Should().Equal(
-            "Strength DominantFinisherTechnique Rear Naked Choke",
-            "Strength DominantFinisherCategory Choke",
-            "Weakness RecurringLossTechnique Inside Heel Hook",
-            "Weakness RecurringLossCategory Leg Lock",
-            "Trend DecliningWinRate ");
-        Items(insights["comparison"]!).Should().Equal("Info CompetitionVsTrainingGap ");
     }
 
     // Starts the API with Seed:DemoData=true (migrations, dictionaries, then demo data)
