@@ -1,6 +1,5 @@
 using FluentAssertions;
 using MatForge.Application.Features.Materials;
-using Microsoft.EntityFrameworkCore;
 
 namespace MatForge.IntegrationTests.Materials;
 
@@ -20,12 +19,6 @@ public class MaterialRequestValidatorTests(DatabaseFixture fixture)
 
     private static MaterialRequest Material(int? categoryId) =>
         new() { Title = "Armbar", Url = "https://www.youtube.com/watch?v=abc", CategoryId = categoryId };
-
-    private async Task<int> CategoryIdAsync(string code)
-    {
-        await using var db = fixture.CreateDbContext();
-        return await db.MaterialCategories.Where(c => c.Code == code).Select(c => c.Id).SingleAsync();
-    }
 
     private async Task<List<string>> ValidateAsync(MaterialRequest request)
     {

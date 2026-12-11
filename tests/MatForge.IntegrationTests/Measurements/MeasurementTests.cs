@@ -9,7 +9,6 @@ namespace MatForge.IntegrationTests.Measurements;
 [Collection("Database")]
 public class MeasurementTests(DatabaseFixture fixture)
 {
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Now);
     private static readonly DateOnly Day1 = new(2026, 3, 1);
     private static readonly DateOnly Day2 = new(2026, 3, 15);
 

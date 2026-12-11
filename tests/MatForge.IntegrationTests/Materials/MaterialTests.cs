@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using FluentAssertions;
 using MatForge.Application.Features.Materials;
@@ -90,13 +89,6 @@ public class MaterialTests(DatabaseFixture fixture)
         (await userB.Client.DeleteAsync($"/api/materials/{created.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
 
         (await ListAsync(userA, "")).Should().Equal(created);
-    }
-
-    private static JsonObject With(object body, string field, JsonNode? value)
-    {
-        var json = JsonSerializer.SerializeToNode(body)!.AsObject();
-        json[field] = value;
-        return json;
     }
 
     private static async Task ExpectValidationErrorAsync(HttpResponseMessage response, string key)
