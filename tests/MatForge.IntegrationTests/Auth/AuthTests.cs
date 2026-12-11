@@ -33,4 +33,17 @@ public class AuthTests(DatabaseFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task Login_with_wrong_password_returns_401()
+    {
+        var client = fixture.ApiFactory.CreateClient();
+        var email = $"wrong-{Guid.NewGuid():N}@test.local";
+        await client.PostAsJsonAsync("/api/auth/register", new { email, password = "Test1234!" });
+
+        var response = await client.PostAsJsonAsync("/api/auth/login?useCookies=true", new { email, password = "Wrong1234!" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await client.GetAsync("/api/me")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
 }
