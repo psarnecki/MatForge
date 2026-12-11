@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace MatForge.IntegrationTests.Auth;
 
@@ -46,4 +47,30 @@ public class AuthTests(DatabaseFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await client.GetAsync("/api/me")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task Cookies_from_before_logout_no_longer_work()
+    {
+        var client = fixture.ApiFactory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        var credentials = new { email = $"logout-{Guid.NewGuid():N}@test.local", password = "Test1234!" };
+        await client.PostAsJsonAsync("/api/auth/register", credentials);
+        var cookie = await LoginCookieAsync(client, credentials);
+        var otherDeviceCookie = await LoginCookieAsync(client, credentials);
+        (await SendWithCookieAsync(client, HttpMethod.Get, "/api/me", otherDeviceCookie)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await SendWithCookieAsync(client, HttpMethod.Post, "/api/auth/logout", cookie)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        (await SendWithCookieAsync(client, HttpMethod.Get, "/api/me", cookie)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await SendWithCookieAsync(client, HttpMethod.Get, "/api/me", otherDeviceCookie)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    private static async Task<string> LoginCookieAsync(HttpClient client, object credentials)
+    {
+        var response = await client.PostAsJsonAsync("/api/auth/login?useCookies=true", credentials);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(".AspNetCore.Identity.Application=")).Split(';')[0];
+    }
+
+    private static Task<HttpResponseMessage> SendWithCookieAsync(HttpClient client, HttpMethod method, string url, string cookie) =>
+        client.SendAsync(new HttpRequestMessage(method, url) { Headers = { { "Cookie", cookie } } });
 }
