@@ -97,7 +97,7 @@ describe('dashboardSearchParams', () => {
 })
 
 describe('request queries', () => {
-  test('all time sends no dates', () => {
+  test('all time sends no dates in the request', () => {
     const allTime: DashboardQuery = { ...defaultQuery, period: 'all-time', from: null, to: null }
     assert.equal(overviewQuery(allTime), '')
     assert.equal(filterQuery(allTime), '')
