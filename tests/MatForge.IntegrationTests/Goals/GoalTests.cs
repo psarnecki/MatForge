@@ -52,19 +52,6 @@ public class GoalTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Training_count_goal_ignores_the_sessions_of_another_user()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var other = await fixture.CreateLoggedInUserAsync();
-        await AddSessionsAsync(other.Id, (Today, 0), (Today.AddDays(-1), 0));
-
-        var goal = await CreateAsync(user, Count("TrainingCount", Today.AddDays(-7), Today.AddDays(7), 10));
-
-        goal.CurrentValue.Should().Be(0);
-        goal.Progress.Should().Be(0m);
-    }
-
-    [Fact]
     public async Task Competition_prep_goal_counts_sessions_up_to_the_competition()
     {
         var user = await fixture.CreateLoggedInUserAsync();

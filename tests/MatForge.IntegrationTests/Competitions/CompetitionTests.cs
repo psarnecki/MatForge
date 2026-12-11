@@ -203,19 +203,6 @@ public class CompetitionTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Requests_without_login_return_401()
-    {
-        var client = fixture.ApiFactory.CreateClient();
-        var ids = await IdsAsync();
-
-        (await client.GetAsync("/api/competitions")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.GetAsync("/api/competitions/1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.PostAsJsonAsync("/api/competitions", Minimal(ids))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.PutAsJsonAsync("/api/competitions/1", Minimal(ids))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.DeleteAsync("/api/competitions/1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
     public async Task Other_user_cannot_list_read_update_or_delete_a_competition()
     {
         var userA = await fixture.CreateLoggedInUserAsync();

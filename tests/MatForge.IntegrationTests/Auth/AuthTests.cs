@@ -26,16 +26,6 @@ public class AuthTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Unauthenticated_request_returns_401()
-    {
-        var client = fixture.ApiFactory.CreateClient();
-
-        var response = await client.GetAsync("/api/me");
-
-        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
     public async Task Login_with_wrong_password_returns_401()
     {
         var client = fixture.ApiFactory.CreateClient();

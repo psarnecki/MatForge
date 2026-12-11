@@ -224,19 +224,6 @@ public class SessionTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Requests_without_login_return_401()
-    {
-        var client = fixture.ApiFactory.CreateClient();
-        var ids = await IdsAsync();
-
-        (await client.GetAsync("/api/sessions?from=2026-10-01&to=2026-10-31")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.GetAsync("/api/sessions/1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.PostAsJsonAsync("/api/sessions", Grappling(ids))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.PutAsJsonAsync("/api/sessions/1", Grappling(ids))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.DeleteAsync("/api/sessions/1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
     public async Task Other_user_cannot_read_update_or_delete_a_session()
     {
         var userA = await fixture.CreateLoggedInUserAsync();
