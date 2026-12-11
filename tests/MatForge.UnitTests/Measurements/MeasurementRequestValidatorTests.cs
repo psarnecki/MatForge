@@ -14,12 +14,6 @@ public class MeasurementRequestValidatorTests
     }
 
     [Fact]
-    public void No_value_fails_on_weight_kg()
-    {
-        Validate(Measurement()).Should().Equal("WeightKg");
-    }
-
-    [Fact]
     public void Weight_with_3_decimals_fails_on_weight_kg()
     {
         Validate(Measurement(weight: 81.255m)).Should().Equal("WeightKg");

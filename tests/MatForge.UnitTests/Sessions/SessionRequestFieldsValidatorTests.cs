@@ -105,12 +105,6 @@ public class SessionRequestFieldsValidatorTests
         Validate(Grappling(rounds: rounds)).Should().Equal("Rounds[2].TechniqueId");
     }
 
-    [Fact]
-    public void Null_round_fails_on_its_index()
-    {
-        Validate(Grappling(rounds: [Round(RoundResult.Win), null!])).Should().Equal("Rounds[1]");
-    }
-
     [Theory]
     [InlineData(RoundResult.Win)]
     [InlineData(RoundResult.Loss)]

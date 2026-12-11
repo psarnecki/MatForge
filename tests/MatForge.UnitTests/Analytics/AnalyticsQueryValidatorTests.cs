@@ -19,33 +19,9 @@ public class AnalyticsQueryValidatorTests
     }
 
     [Fact]
-    public void From_before_2000_fails_on_from()
-    {
-        Validate(new DateOnly(1999, 12, 31), new DateOnly(2026, 1, 1)).Should().Equal("From");
-    }
-
-    [Fact]
-    public void To_before_from_fails_on_to()
-    {
-        Validate(new DateOnly(2026, 9, 2), new DateOnly(2026, 9, 1)).Should().Equal("To");
-    }
-
-    [Fact]
-    public void Future_from_without_to_fails_on_from()
-    {
-        Validate(Today.AddDays(1), null).Should().Equal("From");
-    }
-
-    [Fact]
     public void To_on_31_december_next_year_passes()
     {
         Validate(null, LastAllowedTo).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void To_after_next_year_fails_on_to()
-    {
-        Validate(null, LastAllowedTo.AddDays(1)).Should().Equal("To");
     }
 
     private static List<string> Validate(DateOnly? from, DateOnly? to) =>

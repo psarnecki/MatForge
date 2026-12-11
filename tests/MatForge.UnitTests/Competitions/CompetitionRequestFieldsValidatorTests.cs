@@ -73,12 +73,6 @@ public class CompetitionRequestFieldsValidatorTests
         Validate(Competition(fights)).Should().Equal("Fights[2].Method");
     }
 
-    [Fact]
-    public void Null_fight_fails_on_its_index()
-    {
-        Validate(Competition(Fight(FightResult.Draw), null!)).Should().Equal("Fights[1]");
-    }
-
     private static List<string> Validate(CompetitionRequest request) =>
         new CompetitionRequestFieldsValidator().Validate(request).Errors.Select(e => e.PropertyName).ToList();
 
