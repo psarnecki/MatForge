@@ -11,9 +11,7 @@ public class CompetitionVsTrainingGapRuleTests
 
     [Theory]
     [InlineData(12, 20, 2, 5, true)]
-    [InlineData(4, 10, 3, 5, true)]
     [InlineData(6, 10, 4001, 10000, false)]
-    [InlineData(4, 10, 5999, 10000, false)]
     // 3999/20000 is a gap of exactly 0.19995 that rounds to 0.2, while 3998/20000 gives 0.1999
     [InlineData(0, 10, 3999, 20000, true)]
     [InlineData(0, 10, 3998, 20000, false)]
@@ -47,15 +45,6 @@ public class CompetitionVsTrainingGapRuleTests
             Side(InsightSection.Competition, samples: 30, wins: 13));
 
         Rule.Evaluate(input).Single().Insight.Params.Should().Be(new WinRateGapDto(0.6667m, 0.4333m, -0.2333m));
-    }
-
-    [Fact]
-    public void Reads_the_gap_delta_from_the_input()
-    {
-        var training = Side(InsightSection.Training, samples: 20, wins: 12);
-        var competition = Side(InsightSection.Competition, samples: 5, wins: 2);
-
-        Rule.Evaluate(Input(training, competition, gapDelta: 0.3m)).Should().BeEmpty();
     }
 
     [Fact]

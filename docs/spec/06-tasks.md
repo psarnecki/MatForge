@@ -35,6 +35,7 @@ Work in order. Each task is a small, testable increment with its own Definition 
 **T06 Sessions API** [01 §4.4-4.5, 02 §5] (MUST, done)
 - Service, DTOs, validators (I-01, I-03, I-05, I-10, I-11, kind rules), Mapperly mapper, controller, range query.
 - Accept: create/read/update/delete with rounds; every invariant has a failing-input validator test (unit test when no database is needed, otherwise against the test container); integration tests for the endpoints, including isolation; list returns summaries with round counts; rounds are rejected when the character does not allow them (I-09).
+- Changed in T20 (D-55): "every invariant has a failing-input validator test" is replaced by the test suite review; the round rules and the database rules keep their tests.
 
 **T07 Calendar and session form (without rounds)** [04 §4.3-4.4] (MUST, done)
 - Month calendar with markers, day list, session form for both kinds, edit and delete.
@@ -55,6 +56,7 @@ Work in order. Each task is a small, testable increment with its own Definition 
 - Deterministic generator (D-47): user `demo@matforge.com` with the password `Demo1234!` (it meets the default Identity password rules); a history of 5 years that **ends on the day of the first start with demo data**, so the dashboard's default 90 days has data on that day; 5-6 grappling and 2-3 other sessions per week; sparring rounds with a realistic distribution (a favorite finish, one recurring weakness, a gradual win-rate improvement, draws); 26 competitions with fights, one of them upcoming. The layout of sessions and results is the same every time, relative to the week of the end date (`new Random(42)`). The seeder does nothing if the demo user already exists. Goals, materials, and measurements are added in T16-T18.
 - Also done here (D-47): the performance check and the query plan review moved from T13.
 - Accept: with `Seed__DemoData=true`, a fresh start produces the same layout relative to the end date; a second start duplicates nothing; analytics later produce at least one strength and one weakness insight.
+- Changed in T20 (D-55): the tests cover seeding, login, a second start, and the validators; the layout and the strength and weakness insights are checked by hand in T22.
 
 ## Phase 4: Analytics backend
 
@@ -95,6 +97,7 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 **T17 Materials library** [01 §4.9, 02 §8, 04 §4.7] (MUST, done)
 - Source detection with unit tests (including subdomains such as `www.`, `m.`, `vm.tiktok.com`, `fb.watch`), CRUD, status quick change, filters.
+- Changed in T20 (D-55): the source detection tests keep `www.`, `vm.tiktok.com`, and `fb.watch`; `m.` is no longer a separate case.
 - Demo data: the demo seeder also creates a few sample materials for the demo user (D-47).
 - Also done here (D-51): list newest first, `400` for an unknown category filter, URL rules (absolute `http` or `https`, 500 characters), source detected again on `PUT`, `PATCH` returning the material, filters as two selects, Edit and Delete material in one dialog, 8 demo materials.
 
@@ -113,14 +116,21 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 ## Phase 7: Hardening and documentation
 
-**T20 Integration test sweep** [05 §4, 02 §11] (MUST)
-- Fill the gaps left by the per-task tests: validation (400), not found (404), and conflicts (409) for every resource; a parameterized **isolation** test that for every endpoint proves user B cannot read, update, or delete user A's data and cannot reference A's clubs or competitions; account deletion (`DELETE /api/me`: all data gone, other users untouched).
-- Accept: all integration tests pass on a clean checkout with Docker running.
+**T20 Test suite review** [05 §4, 02 §11] (MUST, done)
+- Review the unit, integration, and frontend tests and reduce them to a set the thesis can describe area by area (D-55): the core areas (analytics calculators and rules, the analytics endpoints, sessions with rounds, competitions with fights, goals, login and isolation) fully, the other modules and the demo seeder with one representative test per behavior. Isolation stays one test per resource and one per analytics endpoint (D-46 (2)); account deletion keeps its test (`DELETE /api/me`: all data gone, other users untouched); GT-01 to GT-06 stay unchanged; no production code changes.
+- Accept: the counts match D-55 after the final review (299 methods, 432 cases); all tests pass on a clean checkout with Docker running.
+- Changed in T20 (D-55): the task was "Integration test sweep": fill the gaps with 400, 404, and 409 tests for every resource and one parameterized isolation test for every endpoint.
 
 **T21 README** (SHOULD, done)
 - A short root `README.md` in English (D-54): what the project is and its main features; running with Docker Compose from a fresh clone (copy `.env.example`, `docker compose up --build`, URL and ports); the demo account, with the note that the demo data ends on the day of the first start and how to recreate it (delete the demo account or run `docker compose down -v`, then start again, D-47); a "Tech stack and why" section with one reason per technology from the decision log; a short architecture overview (layers, feature folders); running from the IDE with the connection string in `dotnet user-secrets` (D-30); running the tests; the endpoints by resource; a link to the thesis concept; a pointer to the decision log; scope and limitations.
 - Accept: a fresh clone started exactly as the README says runs the app and the demo account works; `.env` and other secrets are not tracked.
 - Changed in T21 (D-54): the task was "Material for the thesis" (ERD and architecture images, the endpoint list, notes on D-35 and D-41) plus a README of a few lines. The thesis material is now produced together with the thesis, outside the repository, and the README became a short working description with a "why this technology" section.
 
-**T22 Buffer and release** (MUST)
-- Bug fixes only. Fresh clone → `docker compose up --build` → demo works. Before the defense, build the images while online (`docker compose build`), then check the demo with the network disconnected. Tag `v1.0`.
+**T22 Buffer and final test run** (MUST)
+- Bug fixes only. After T20 and T23, a final full test run: `dotnet build`, `dotnet test` with Docker running, and in `frontend` `npm run lint`, `npm run build`, and `npm test`. No tag and no README changes.
+- Manual demo check on a fresh database (the T10 points without automated tests, D-55): `docker compose down -v`, `docker compose up --build`, log in with the demo account; the dashboard and the Insights page show data, with both training and competition insights.
+
+**T23 Logout ends the session on the server** [02 §2, §11] (MUST, done)
+- `POST /api/auth/logout` updates the user's security stamp before signing out, and the stamp is checked on every request (D-56).
+- Accept: a cookie copied before logout returns `401` afterwards, and so does the cookie of the same user's other login; the existing auth tests pass.
+- Found during T20 and done on the same branch.

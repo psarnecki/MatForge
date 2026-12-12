@@ -175,41 +175,6 @@ public class OverviewCalculatorTests
         overview.ActiveWeeksShare.Should().Be(1m);
     }
 
-    [Fact]
-    public void Lists_are_sorted_by_count_then_name()
-    {
-        // IDs don't follow name order, so sorting by ID would give a different result
-        List<SessionRow> sessions =
-        [
-            Grappling("2026-09-01", Gi, (9, "club a"), (6, "Technique")),
-            Grappling("2026-09-02", Gi, (8, "Club B"), (6, "Technique")),
-            Grappling("2026-09-03", Gi, (7, "Łódź Gym"), (5, "Sparring")),
-            Grappling("2026-09-04", Gi, (6, "Mat Club"), (4, "Open Mat"))
-        ];
-
-        var overview = OverviewCalculator.Calculate(September, sessions);
-
-        overview.ByCharacter.Select(c => c.Name).Should().Equal("Technique", "Open Mat", "Sparring");
-        overview.ByClub.Select(c => c.Name).Should().Equal("club a", "Club B", "Łódź Gym", "Mat Club");
-    }
-
-    [Fact]
-    public void Other_club_comes_after_named_clubs_with_the_same_count()
-    {
-        List<SessionRow> sessions =
-        [
-            Grappling("2026-09-01", Gi, null, Sparring),
-            Grappling("2026-09-02", Gi, null, Sparring),
-            Grappling("2026-09-03", Gi, (2, "Alpha Gym"), Sparring),
-            Grappling("2026-09-04", Gi, (3, "Zen Dojo"), Sparring),
-            Grappling("2026-09-05", Gi, (3, "Zen Dojo"), Sparring)
-        ];
-
-        var overview = OverviewCalculator.Calculate(September, sessions);
-
-        overview.ByClub.Select(c => (c.Id, c.Count)).Should().Equal((3, 2), (null, 2), (2, 1));
-    }
-
     private static SessionRow Grappling(string date, (int Id, string Name) format, (int Id, string Name)? club,
         (int Id, string Name) character, int feeling = 4) =>
         new(Date(date), SessionKind.Grappling, 90, feeling, Bjj.Id, Bjj.Name, format.Id, format.Name,

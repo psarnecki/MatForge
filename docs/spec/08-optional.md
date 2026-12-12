@@ -1,6 +1,6 @@
 # 08. Optional extras
 
-Not part of the MVP. Do these only after all MUST tasks (T01-T22) are finished and only when the author asks. Each item is independent.
+Not part of the MVP. Do these only after all MUST tasks (T01-T23) are finished and only when the author asks. Each item is independent.
 
 ## 1. GitHub Actions: build and test on every push
 - File `.github/workflows/ci.yml`. Triggers: push and pull request to `main`.

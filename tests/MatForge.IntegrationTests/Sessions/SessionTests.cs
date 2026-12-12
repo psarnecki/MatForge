@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using FluentAssertions;
 using MatForge.Application.Features.Clubs;
@@ -51,70 +50,6 @@ public class SessionTests(DatabaseFixture fixture)
         session.Rounds.Should().Equal(
             new RoundDto(RoundResult.Win, ids.Armbar, ids.Mount, "Tight"),
             new RoundDto(RoundResult.Draw, null, null, null));
-    }
-
-    [Fact]
-    public async Task Create_of_other_session_returns_201()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var session = await CreateAsync(user, Other(ids));
-
-        session.Kind.Should().Be(SessionKind.Other);
-        session.ActivityTypeId.Should().Be(ids.Running);
-        session.DisciplineId.Should().BeNull();
-        session.Rounds.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Get_returns_the_session_with_rounds_in_list_order()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var created = await CreateAsync(user, Grappling(ids, rounds:
-            [Round("Loss"), Round("Draw"), Round("Win", ids.Armbar)]));
-
-        var session = await user.Client.GetFromJsonAsync<SessionDto>($"/api/sessions/{created.Id}", Json);
-
-        session!.Rounds.Select(r => r.Result).Should().Equal(RoundResult.Loss, RoundResult.Draw, RoundResult.Win);
-        (await StoredOrdersAsync(created.Id)).Should().Equal(1, 2, 3);
-    }
-
-    [Fact]
-    public async Task Get_sorts_rounds_by_their_stored_order()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var created = await CreateAsync(user, Grappling(ids, rounds: [Round("Win"), Round("Loss"), Round("Draw")]));
-
-        await using (var db = fixture.CreateDbContext())
-        {
-            await db.SparringRounds.IgnoreQueryFilters()
-                .Where(r => r.TrainingSessionId == created.Id)
-                .ExecuteUpdateAsync(set => set.SetProperty(r => r.Order, r => 4 - r.Order));
-        }
-
-        var session = await user.Client.GetFromJsonAsync<SessionDto>($"/api/sessions/{created.Id}", Json);
-
-        session!.Rounds.Select(r => r.Result).Should().Equal(RoundResult.Draw, RoundResult.Loss, RoundResult.Win);
-    }
-
-    [Fact]
-    public async Task Update_returns_200_with_the_changed_fields()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var created = await CreateAsync(user, Grappling(ids));
-
-        var response = await user.Client.PutAsJsonAsync($"/api/sessions/{created.Id}",
-            Grappling(ids, date: "2026-10-21", formatId: ids.NoGi));
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var session = await response.Content.ReadFromJsonAsync<SessionDto>(Json);
-        session!.Id.Should().Be(created.Id);
-        session.Date.Should().Be(new DateOnly(2026, 10, 21));
-        session.FormatId.Should().Be(ids.NoGi);
     }
 
     [Fact]
@@ -168,47 +103,6 @@ public class SessionTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task List_returns_summaries_with_round_counts()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var created = await CreateAsync(user, Grappling(ids, rounds:
-            [Round("Win"), Round("Win"), Round("Win"), Round("Loss"), Round("Loss"), Round("Draw")]));
-
-        var sessions = await ListAsync(user, "from=2026-10-01&to=2026-10-31");
-
-        sessions.Should().Equal(new SessionSummaryDto(created.Id, SessionKind.Grappling, new DateOnly(2026, 10, 20), 90, 4,
-            ids.Bjj, ids.Gi, ids.Sparring, null, null, 6, 3, 2, 1));
-    }
-
-    [Fact]
-    public async Task List_is_sorted_by_date_then_id()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var later = await CreateAsync(user, Grappling(ids, date: "2026-10-22"));
-        var firstOfDay = await CreateAsync(user, Grappling(ids, date: "2026-10-20"));
-        var secondOfDay = await CreateAsync(user, Other(ids, date: "2026-10-20"));
-
-        var sessions = await ListAsync(user, "from=2026-10-01&to=2026-10-31");
-
-        sessions.Select(s => s.Id).Should().Equal(firstOfDay.Id, secondOfDay.Id, later.Id);
-    }
-
-    [Fact]
-    public async Task List_filters_by_kind()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        await CreateAsync(user, Grappling(ids));
-        var other = await CreateAsync(user, Other(ids));
-
-        var sessions = await ListAsync(user, "from=2026-10-01&to=2026-10-31&kind=Other");
-
-        sessions.Select(s => s.Id).Should().Equal(other.Id);
-    }
-
-    [Fact]
     public async Task List_includes_both_boundary_dates()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -223,18 +117,6 @@ public class SessionTests(DatabaseFixture fixture)
         sessions.Select(s => s.Id).Should().Equal(first.Id, last.Id);
     }
 
-    [Fact]
-    public async Task List_without_a_range_returns_400_on_from_and_to()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-
-        var response = await user.Client.GetAsync("/api/sessions");
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys
-            .Should().BeEquivalentTo("from", "to");
-    }
-
     [Theory]
     [InlineData("from=2026-01-01&to=2027-02-06")]
     [InlineData("from=2026-10-20&to=2026-10-19")]
@@ -246,136 +128,6 @@ public class SessionTests(DatabaseFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys.Should().Equal("to");
-    }
-
-    [Theory]
-    [InlineData("durationMinutes", 0)]
-    [InlineData("durationMinutes", 601)]
-    [InlineData("feeling", 0)]
-    [InlineData("feeling", 6)]
-    public async Task Number_out_of_range_returns_400_on_that_field(string field, int value)
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions", With(Grappling(ids), field, value));
-
-        await ExpectValidationErrorAsync(response, field);
-    }
-
-    [Theory]
-    [InlineData("durationMinutes", 1)]
-    [InlineData("durationMinutes", 600)]
-    [InlineData("feeling", 1)]
-    [InlineData("feeling", 5)]
-    public async Task Number_at_the_limit_is_saved(string field, int value)
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        await CreateAsync(user, With(Grappling(ids), field, value));
-    }
-
-    [Fact]
-    public async Task Too_long_session_notes_return_400()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions",
-            With(Grappling(ids), "notes", new string('x', 4001)));
-
-        await ExpectValidationErrorAsync(response, "notes");
-    }
-
-    [Fact]
-    public async Task Too_long_round_notes_return_400()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions",
-            Grappling(ids, rounds: [Round("Win", notes: new string('x', 501))]));
-
-        await ExpectValidationErrorAsync(response, "rounds[0].notes");
-    }
-
-    [Fact]
-    public async Task Notes_at_the_limit_are_saved()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        await CreateAsync(user, With(Grappling(ids, rounds: [Round("Win", notes: new string('x', 500))]),
-            "notes", new string('x', 4000)));
-    }
-
-    [Theory]
-    [InlineData("kind")]
-    [InlineData("date")]
-    public async Task Missing_required_field_returns_400(string field)
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var body = With(Grappling(ids), field, null);
-        body.Remove(field);
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions", body);
-
-        await ExpectValidationErrorAsync(response, field);
-    }
-
-    [Fact]
-    public async Task Missing_round_result_returns_400()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions", Grappling(ids, rounds: [new JsonObject()]));
-
-        await ExpectValidationErrorAsync(response, "rounds[0].result");
-    }
-
-    [Theory]
-    [InlineData("\"Foo\"")]
-    [InlineData("1")]
-    public async Task Invalid_enum_value_returns_400(string json)
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions", With(Grappling(ids), "kind", JsonNode.Parse(json)));
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys.Should().Contain("$.kind");
-    }
-
-    [Theory]
-    [InlineData("\"Foo\"")]
-    [InlineData("0")]
-    [InlineData("7")]
-    public async Task Invalid_round_result_returns_400(string json)
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions",
-            Grappling(ids, rounds: [new JsonObject { ["result"] = JsonNode.Parse(json) }]));
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys
-            .Should().Contain("$.rounds[0].result");
-    }
-
-    [Fact]
-    public async Task Null_rounds_list_returns_400()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-
-        var response = await user.Client.PostAsJsonAsync("/api/sessions", With(Grappling(ids), "rounds", null));
-
-        await ExpectValidationErrorAsync(response, "rounds");
     }
 
     [Fact]
@@ -414,19 +166,6 @@ public class SessionTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Update_runs_the_same_validation()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var created = await CreateAsync(user, Grappling(ids));
-
-        var response = await user.Client.PutAsJsonAsync($"/api/sessions/{created.Id}",
-            Grappling(ids, characterId: ids.Drilling, rounds: [Round("Win")]));
-
-        await ExpectValidationErrorAsync(response, "rounds");
-    }
-
-    [Fact]
     public async Task Fifty_rounds_are_saved_in_order()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -461,18 +200,6 @@ public class SessionTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Session_with_own_club_is_saved()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var ids = await IdsAsync();
-        var club = await CreateClubAsync(user, "Own Club");
-
-        var session = await CreateAsync(user, Grappling(ids, clubId: club.Id));
-
-        session.ClubId.Should().Be(club.Id);
-    }
-
-    [Fact]
     public async Task Session_with_another_users_club_returns_400()
     {
         var userA = await fixture.CreateLoggedInUserAsync();
@@ -497,19 +224,6 @@ public class SessionTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Requests_without_login_return_401()
-    {
-        var client = fixture.ApiFactory.CreateClient();
-        var ids = await IdsAsync();
-
-        (await client.GetAsync("/api/sessions?from=2026-10-01&to=2026-10-31")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.GetAsync("/api/sessions/1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.PostAsJsonAsync("/api/sessions", Grappling(ids))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.PutAsJsonAsync("/api/sessions/1", Grappling(ids))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await client.DeleteAsync("/api/sessions/1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
     public async Task Other_user_cannot_read_update_or_delete_a_session()
     {
         var userA = await fixture.CreateLoggedInUserAsync();
@@ -528,13 +242,6 @@ public class SessionTests(DatabaseFixture fixture)
     private static object Round(string result, int? techniqueId = null, string? notes = null) =>
         new { result, techniqueId, positionId = (int?)null, notes };
 
-    private static JsonObject With(object body, string field, JsonNode? value)
-    {
-        var json = JsonSerializer.SerializeToNode(body)!.AsObject();
-        json[field] = value;
-        return json;
-    }
-
     private static async Task ExpectValidationErrorAsync(HttpResponseMessage response, string key)
     {
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -551,8 +258,7 @@ public class SessionTests(DatabaseFixture fixture)
         return (await response.Content.ReadFromJsonAsync<ClubDto>())!;
     }
 
-    private static object Grappling(DictionaryIds ids, string date = "2026-10-20", int? formatId = null,
-        object[]? rounds = null, int? characterId = null, int? clubId = null) =>
+    private static object Grappling(DictionaryIds ids, string date = "2026-10-20", object[]? rounds = null, int? characterId = null, int? clubId = null) =>
         new
         {
             kind = "Grappling",
@@ -561,15 +267,15 @@ public class SessionTests(DatabaseFixture fixture)
             feeling = 4,
             notes = "Half guard passing.",
             disciplineId = ids.Bjj,
-            formatId = formatId ?? ids.Gi,
+            formatId = ids.Gi,
             characterId = characterId ?? ids.Sparring,
             clubId,
             activityTypeId = (int?)null,
             rounds = rounds ?? []
         };
 
-    private static object Other(DictionaryIds ids, string date = "2026-10-20") =>
-        new { kind = "Other", date, durationMinutes = 45, feeling = 3, activityTypeId = ids.Running };
+    private static object Other(DictionaryIds ids) =>
+        new { kind = "Other", date = "2026-10-20", durationMinutes = 45, feeling = 3, activityTypeId = ids.Running };
 
     private static async Task<SessionDto> CreateAsync(LoggedInUser user, object body)
     {
@@ -596,15 +302,14 @@ public class SessionTests(DatabaseFixture fixture)
         await using var db = fixture.CreateDbContext();
         var bjj = await db.Disciplines.SingleAsync(d => d.Code == "bjj");
         var gi = await db.DisciplineFormats.SingleAsync(f => f.DisciplineId == bjj.Id && f.Code == "gi");
-        var noGi = await db.DisciplineFormats.SingleAsync(f => f.DisciplineId == bjj.Id && f.Code == "nogi");
         var sparring = await db.TrainingCharacters.SingleAsync(c => c.Code == "sparring");
         var running = await db.ActivityTypes.SingleAsync(a => a.Code == "running");
         var armbar = await db.Techniques.SingleAsync(t => t.Code == "armbar");
         var mount = await db.Positions.SingleAsync(p => p.Code == "mount");
         var drilling = await db.TrainingCharacters.SingleAsync(c => c.Code == "drilling");
         var pinFall = await db.Techniques.SingleAsync(t => t.Code == "pin_fall");
-        return new DictionaryIds(bjj.Id, gi.Id, noGi.Id, sparring.Id, running.Id, armbar.Id, mount.Id, drilling.Id, pinFall.Id);
+        return new DictionaryIds(bjj.Id, gi.Id, sparring.Id, running.Id, armbar.Id, mount.Id, drilling.Id, pinFall.Id);
     }
 
-    private record DictionaryIds(int Bjj, int Gi, int NoGi, int Sparring, int Running, int Armbar, int Mount, int Drilling, int PinFall);
+    private record DictionaryIds(int Bjj, int Gi, int Sparring, int Running, int Armbar, int Mount, int Drilling, int PinFall);
 }

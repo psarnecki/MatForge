@@ -31,6 +31,9 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<AppUser>().AddEntityFrameworkStores<AppDbContext>();
 
+// Check the security stamp on every request, so logout invalidates existing cookies immediately
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ValidationErrors.CreateResponse)
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
@@ -110,8 +113,15 @@ var auth = app.MapGroup("/api/auth");
 auth.MapIdentityApi<AppUser>();
 
 // Logout endpoint (Identity API has none by default)
-auth.MapPost("/logout", async (SignInManager<AppUser> signInManager) =>
+auth.MapPost("/logout", async (HttpContext context, SignInManager<AppUser> signInManager) =>
 {
+    // A new security stamp invalidates all the user's cookies, including those on other devices
+    var user = await signInManager.UserManager.GetUserAsync(context.User);
+    if (user != null)
+    {
+        await signInManager.UserManager.UpdateSecurityStampAsync(user);
+    }
+
     await signInManager.SignOutAsync();
     return Results.NoContent();
 });

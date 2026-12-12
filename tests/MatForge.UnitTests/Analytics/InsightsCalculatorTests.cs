@@ -219,6 +219,18 @@ public class InsightsCalculatorTests
     }
 
     [Fact]
+    public void Comparison_uses_the_gap_delta_of_the_options()
+    {
+        // 12 of 20 rounds against 2 of 5 fights is a gap of 0.2
+        List<RoundRow> rounds = Rounds(12, 8, Day).ToList();
+        List<CompetitionRow> competitions = [Competition(Day, FightWin(), FightWin(), FightLoss(), FightLoss(), FightLoss())];
+        var options = new AnalyticsRulesOptions { Training = TrainingProfile, Competition = CompetitionProfile, GapDelta = 0.25m };
+
+        Calculate(rounds, competitions).Comparison.Should().ContainSingle();
+        Calculate(rounds, competitions, options).Comparison.Should().BeEmpty();
+    }
+
+    [Fact]
     public void No_data_gives_insufficient_data_on_both_sides()
     {
         var insights = Calculate([], []);
@@ -228,11 +240,12 @@ public class InsightsCalculatorTests
         insights.Comparison.Should().BeEmpty();
     }
 
-    private static InsightsDto Calculate(List<RoundRow> rounds, List<CompetitionRow> competitions) =>
+    private static InsightsDto Calculate(List<RoundRow> rounds, List<CompetitionRow> competitions,
+        AnalyticsRulesOptions? options = null) =>
         InsightsCalculator.Calculate(
             SparringCalculator.Calculate(September, rounds, SpecOptions.Training.MinSamples),
             CompetitionCalculator.Calculate(September, competitions, SpecOptions.Competition.MinSamples),
-            Other, SpecOptions, AllRules);
+            Other, options ?? SpecOptions, AllRules);
 
     private static void ExpectSide(SideInsightsDto side, InsightStatus status, int samples, int minSamples,
         params InsightDto[] items)

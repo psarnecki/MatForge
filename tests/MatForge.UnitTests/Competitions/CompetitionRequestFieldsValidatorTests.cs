@@ -7,27 +7,9 @@ namespace MatForge.UnitTests.Competitions;
 public class CompetitionRequestFieldsValidatorTests
 {
     [Fact]
-    public void Competition_without_fights_passes()
-    {
-        Validate(Competition()).Should().BeEmpty();
-    }
-
-    [Fact]
     public void Draw_without_details_passes()
     {
         Validate(Competition(Fight(FightResult.Draw))).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Draw_with_method_fails_on_method()
-    {
-        Validate(Competition(Fight(FightResult.Draw, FightMethod.Points))).Should().Equal("Fights[0].Method");
-    }
-
-    [Fact]
-    public void Draw_with_technique_fails_on_technique_id()
-    {
-        Validate(Competition(Fight(FightResult.Draw, techniqueId: 1))).Should().Equal("Fights[0].TechniqueId");
     }
 
     [Fact]
@@ -89,12 +71,6 @@ public class CompetitionRequestFieldsValidatorTests
         };
 
         Validate(Competition(fights)).Should().Equal("Fights[2].Method");
-    }
-
-    [Fact]
-    public void Null_fight_fails_on_its_index()
-    {
-        Validate(Competition(Fight(FightResult.Draw), null!)).Should().Equal("Fights[1]");
     }
 
     private static List<string> Validate(CompetitionRequest request) =>

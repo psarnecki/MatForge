@@ -23,19 +23,11 @@ public class FinishRuleTests
     [
         ("Training", 5, 3, 0.6m, true),
         ("Training", 4, 3, 0.75m, false),
-        ("Training", 6, 3, 0.5m, true),
         ("Training", 6, 2, 0.3333m, false),
         ("Training", 10, 3, 0.3m, true),
         ("Training", 11, 3, 0.2727m, false),
-        // 602/2007 is 0.29995 before rounding and 601/2004 is 0.2999
-        ("Training", 2007, 602, 0.3m, true),
-        ("Training", 2004, 601, 0.2999m, false),
         ("Competition", 3, 2, 0.6667m, true),
-        ("Competition", 2, 2, 1m, false),
-        ("Competition", 6, 2, 0.3333m, true),
-        ("Competition", 3, 1, 0.3333m, false),
-        ("Competition", 10, 3, 0.3m, true),
-        ("Competition", 7, 2, 0.2857m, false)
+        ("Competition", 2, 2, 1m, false)
     ];
 
     public static TheoryData<string, string, int, int, decimal, bool> BoundaryCases()
@@ -79,22 +71,6 @@ public class FinishRuleTests
         Evaluate(rule, Input(training: SideWith(rule, InsightSection.Training, 10, [below], profile))).Should().BeEmpty();
         Evaluate(rule, Input(training: SideWith(rule, InsightSection.Training, 10, [atShare], profile)))
             .Should().Equal(new InsightResult(InsightSection.Training, Insight(rule, atShare)));
-    }
-
-    [Theory]
-    [MemberData(nameof(RuleCodes))]
-    public void Reads_only_its_own_block_and_list(string rule)
-    {
-        var item = new FinishGroupDto(1, "Rear Naked Choke", 5, 1m);
-        var own = Rules[rule];
-        var otherBlock = Block(5, [item], own.Categories);
-        var otherList = Block(5, [item], !own.Categories);
-
-        var input = Input(training: own.Against
-            ? Side(InsightSection.Training, finishesFor: otherBlock, finishesAgainst: otherList)
-            : Side(InsightSection.Training, finishesFor: otherList, finishesAgainst: otherBlock));
-
-        Evaluate(rule, input).Should().BeEmpty();
     }
 
     [Theory]

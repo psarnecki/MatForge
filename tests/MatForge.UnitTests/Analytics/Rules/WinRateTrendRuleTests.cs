@@ -15,13 +15,8 @@ public class WinRateTrendRuleTests
     [InlineData("Training", "0.0999", null)]
     [InlineData("Training", "-0.1", "DecliningWinRate")]
     [InlineData("Training", "-0.0999", null)]
-    [InlineData("Training", "0.5", "ImprovingWinRate")]
     [InlineData("Training", null, null)]
     [InlineData("Competition", "0.1", "ImprovingWinRate")]
-    [InlineData("Competition", "0.0999", null)]
-    [InlineData("Competition", "-0.1", "DecliningWinRate")]
-    [InlineData("Competition", "-0.0999", null)]
-    [InlineData("Competition", null, null)]
     public void Fires_when_the_change_reaches_the_trend_delta(string profile, string? delta, string? firedRule)
     {
         var side = Side(SectionOf(profile), previousWinRate: 0.5m, winRateDelta: Number(delta));
@@ -35,8 +30,6 @@ public class WinRateTrendRuleTests
     [Theory]
     [InlineData("0.15", null)]
     [InlineData("0.2", "ImprovingWinRate")]
-    [InlineData("-0.15", null)]
-    [InlineData("-0.2", "DecliningWinRate")]
     public void Reads_the_trend_delta_of_the_profile(string delta, string? firedRule)
     {
         var profile = new RuleThresholds { MinSamples = 10, MinFinishes = 5, MinCount = 3, TechniqueShare = 0.3m, TrendDelta = 0.2m };

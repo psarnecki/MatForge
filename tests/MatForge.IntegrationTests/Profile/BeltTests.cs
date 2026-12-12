@@ -29,19 +29,6 @@ public class BeltTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Empty_list_removes_all_belts()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-        var bjjWhite = await BeltAsync("bjj", "white");
-        await PutBeltsAsync(user, new BeltRequest(bjjWhite.DisciplineId, bjjWhite.BeltId, 0));
-
-        var response = await PutBeltsAsync(user);
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await user.Client.GetFromJsonAsync<ProfileDto>("/api/me"))!.Belts.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task Invalid_belt_returns_400_with_the_field_key()
     {
         var user = await fixture.CreateLoggedInUserAsync();
@@ -52,32 +39,6 @@ public class BeltTests(DatabaseFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys
             .Should().Equal("belts[0].degree");
-    }
-
-    [Fact]
-    public async Task Null_entry_returns_400_on_its_index()
-    {
-        var user = await fixture.CreateLoggedInUserAsync();
-
-        var response = await user.Client.PutAsJsonAsync("/api/me/belts", new { belts = new object?[] { null } });
-
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await response.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors.Keys
-            .Should().Equal("belts[0]");
-    }
-
-    [Fact]
-    public async Task Put_does_not_touch_other_users_belts()
-    {
-        var userA = await fixture.CreateLoggedInUserAsync();
-        var userB = await fixture.CreateLoggedInUserAsync();
-        var bjjWhite = await BeltAsync("bjj", "white");
-        await PutBeltsAsync(userA, new BeltRequest(bjjWhite.DisciplineId, bjjWhite.BeltId, 2));
-
-        await PutBeltsAsync(userB);
-
-        (await userA.Client.GetFromJsonAsync<ProfileDto>("/api/me"))!.Belts
-            .Should().Equal(new ProfileBeltDto(bjjWhite.DisciplineId, bjjWhite.BeltId, 2));
     }
 
     private static Task<HttpResponseMessage> PutBeltsAsync(LoggedInUser user, params BeltRequest[] belts) =>

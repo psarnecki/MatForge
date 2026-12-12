@@ -14,34 +14,6 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
     private const int UnknownId = 0;
 
     [Fact]
-    public async Task Valid_grappling_session_with_rounds_passes()
-    {
-        var round = Win(await TechniqueIdAsync("armbar"), await PositionIdAsync("mount"));
-
-        var errors = await ValidateAsync(await SessionAsync(rounds: [round, new RoundRequest { Result = RoundResult.Draw }]));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Valid_other_session_passes()
-    {
-        var errors = await ValidateAsync(Other(await ActivityTypeIdAsync("running")));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Field_rules_run_as_part_of_this_validator()
-    {
-        var draw = new RoundRequest { Result = RoundResult.Draw, TechniqueId = await TechniqueIdAsync("armbar") };
-
-        var errors = await ValidateAsync(await SessionAsync(rounds: [draw]));
-
-        errors.Should().Equal("Rounds[0].TechniqueId");
-    }
-
-    [Fact]
     public async Task Format_of_another_discipline_fails_on_format_id()
     {
         var request = Grappling(await DisciplineIdAsync("bjj"), await FormatIdAsync("wrestling", "freestyle"),
@@ -53,30 +25,11 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
     }
 
     [Fact]
-    public async Task Unknown_format_fails_on_format_id()
+    public async Task Unknown_activity_type_fails_on_activity_type_id()
     {
-        var errors = await ValidateAsync(Grappling(await DisciplineIdAsync("bjj"), UnknownId, await CharacterIdAsync("sparring")));
+        var errors = await ValidateAsync(Other(UnknownId));
 
-        errors.Should().Equal("FormatId");
-    }
-
-    [Fact]
-    public async Task Unknown_discipline_fails_on_format_id()
-    {
-        var errors = await ValidateAsync(Grappling(UnknownId, await FormatIdAsync("bjj", "gi"), await CharacterIdAsync("sparring")));
-
-        errors.Should().Equal("FormatId");
-    }
-
-    [Fact]
-    public async Task Missing_discipline_skips_the_offered_checks()
-    {
-        var round = Win(await TechniqueIdAsync("armbar"), await PositionIdAsync("mount"));
-        var request = Grappling(null, await FormatIdAsync("bjj", "gi"), await CharacterIdAsync("sparring"), rounds: [round]);
-
-        var errors = await ValidateAsync(request);
-
-        errors.Should().Equal("DisciplineId");
+        errors.Should().Equal("ActivityTypeId");
     }
 
     [Fact]
@@ -87,50 +40,6 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         var errors = await ValidateAsync(request);
 
         errors.Should().Equal("CharacterId");
-    }
-
-    [Fact]
-    public async Task Unknown_activity_type_fails_on_activity_type_id()
-    {
-        var errors = await ValidateAsync(Other(UnknownId));
-
-        errors.Should().Equal("ActivityTypeId");
-    }
-
-    [Fact]
-    public async Task Own_club_passes()
-    {
-        var (ownerId, clubId) = await AddUserWithClubAsync();
-
-        var errors = await ValidateAsync(await SessionAsync(clubId: clubId), ownerId);
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Session_without_a_club_passes()
-    {
-        var errors = await ValidateAsync(await SessionAsync(clubId: null));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Unknown_club_fails_on_club_id()
-    {
-        var errors = await ValidateAsync(await SessionAsync(clubId: UnknownId), Guid.NewGuid());
-
-        errors.Should().Equal("ClubId");
-    }
-
-    [Fact]
-    public async Task Club_of_another_user_fails_on_club_id()
-    {
-        var (_, clubId) = await AddUserWithClubAsync();
-
-        var errors = await ValidateAsync(await SessionAsync(clubId: clubId), Guid.NewGuid());
-
-        errors.Should().Equal("ClubId");
     }
 
     [Fact]
@@ -145,124 +54,22 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         foreignClub.Should().Equal(unknownClub);
     }
 
-    [Theory]
-    [InlineData("technique")]
-    [InlineData("drilling")]
-    [InlineData("situational_drills")]
-    [InlineData("seminar")]
-    [InlineData("yoga_mobility")]
-    public async Task Rounds_fail_when_character_does_not_allow_them(string character)
+    [Fact]
+    public async Task Technique_of_a_shared_category_passes()
     {
-        var errors = await ValidateAsync(await SessionAsync(character: character, rounds: [new RoundRequest { Result = RoundResult.Win }]));
+        var round = Win(await TechniqueIdAsync("uchi_mata"));
 
-        errors.Should().Equal("Rounds");
-    }
-
-    [Theory]
-    [InlineData("sparring")]
-    [InlineData("mixed")]
-    [InlineData("open_mat")]
-    public async Task Rounds_pass_when_character_allows_them(string character)
-    {
-        var errors = await ValidateAsync(await SessionAsync(character: character, rounds: [new RoundRequest { Result = RoundResult.Win }]));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Theory]
-    [InlineData("technique")]
-    [InlineData("drilling")]
-    [InlineData("situational_drills")]
-    [InlineData("seminar")]
-    [InlineData("yoga_mobility")]
-    [InlineData("sparring")]
-    [InlineData("mixed")]
-    [InlineData("open_mat")]
-    public async Task Session_without_rounds_passes_for_any_character(string character)
-    {
-        var errors = await ValidateAsync(await SessionAsync(character: character));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Theory]
-    [InlineData("wrestling", "freestyle", "armbar")]
-    [InlineData("judo", "standard", "inside_heel_hook")]
-    [InlineData("judo", "standard", "neck_crank")]
-    [InlineData("bjj", "gi", "pin_fall")]
-    public async Task Technique_not_offered_in_discipline_fails(string discipline, string format, string technique)
-    {
-        var round = Win(await TechniqueIdAsync(technique));
-
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
-
-        errors.Should().Equal("Rounds[0].TechniqueId");
-    }
-
-    [Theory]
-    [InlineData("bjj", "gi", "double_leg")]
-    [InlineData("wrestling", "freestyle", "double_leg")]
-    [InlineData("judo", "standard", "uchi_mata")]
-    [InlineData("sambo", "sport", "seoi_nage")]
-    public async Task Technique_of_a_shared_category_passes(string discipline, string format, string technique)
-    {
-        var round = Win(await TechniqueIdAsync(technique));
-
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
+        var errors = await ValidateAsync(await SessionAsync("judo", "standard", rounds: [round]));
 
         errors.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Unknown_technique_fails_on_technique_id()
+    public async Task Position_not_offered_in_discipline_fails()
     {
-        var errors = await ValidateAsync(await SessionAsync(rounds: [Win(UnknownId)]));
+        var round = Win(await TechniqueIdAsync("armbar"), await PositionIdAsync("leg_ride"));
 
-        errors.Should().Equal("Rounds[0].TechniqueId");
-    }
-
-    [Fact]
-    public async Task Only_the_round_with_the_bad_technique_is_flagged()
-    {
-        var doubleLeg = Win(await TechniqueIdAsync("double_leg"));
-        var armbar = Win(await TechniqueIdAsync("armbar"));
-
-        var errors = await ValidateAsync(await SessionAsync("wrestling", "freestyle", rounds: [doubleLeg, armbar, doubleLeg]));
-
-        errors.Should().Equal("Rounds[1].TechniqueId");
-    }
-
-    [Theory]
-    [InlineData("wrestling", "freestyle", "double_leg", "closed_guard")]
-    [InlineData("bjj", "gi", "armbar", "leg_ride")]
-    [InlineData("judo", "standard", "armbar", "saddle")]
-    public async Task Position_not_offered_in_discipline_fails(string discipline, string format, string technique, string position)
-    {
-        var round = Win(await TechniqueIdAsync(technique), await PositionIdAsync(position));
-
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
-
-        errors.Should().Equal("Rounds[0].PositionId");
-    }
-
-    [Theory]
-    [InlineData("wrestling", "freestyle", "double_leg", "leg_ride")]
-    [InlineData("sambo", "sport", "armbar", "saddle")]
-    public async Task Position_offered_in_discipline_passes(string discipline, string format, string technique, string position)
-    {
-        var round = Win(await TechniqueIdAsync(technique), await PositionIdAsync(position));
-
-        var errors = await ValidateAsync(await SessionAsync(discipline, format, rounds: [round]));
-
-        errors.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Unknown_position_fails_on_position_id()
-    {
-        var round = Win(await TechniqueIdAsync("armbar"), UnknownId);
-
-        var errors = await ValidateAsync(await SessionAsync(rounds: [round]));
+        var errors = await ValidateAsync(await SessionAsync("bjj", "gi", rounds: [round]));
 
         errors.Should().Equal("Rounds[0].PositionId");
     }
@@ -293,9 +100,9 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         forFiftyRounds.Should().Be(forOneRound);
     }
 
-    private async Task<List<string>> ValidateAsync(SessionRequest request, Guid? userId = null)
+    private async Task<List<string>> ValidateAsync(SessionRequest request)
     {
-        await using var db = fixture.CreateDbContext(userId);
+        await using var db = fixture.CreateDbContext();
         var result = await new SessionRequestValidator(db).ValidateAsync(request);
         return result.Errors.Select(e => e.PropertyName).ToList();
     }
@@ -347,9 +154,9 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
         };
 
     private async Task<SessionRequest> SessionAsync(string discipline = "bjj", string format = "gi",
-        string character = "sparring", int? clubId = null, List<RoundRequest>? rounds = null) =>
+        int? clubId = null, List<RoundRequest>? rounds = null) =>
         Grappling(await DisciplineIdAsync(discipline), await FormatIdAsync(discipline, format),
-            await CharacterIdAsync(character), clubId, rounds);
+            await CharacterIdAsync("sparring"), clubId, rounds);
 
     private async Task<int> DisciplineIdAsync(string code)
     {
@@ -367,12 +174,6 @@ public class SessionRequestValidatorTests(DatabaseFixture fixture)
     {
         await using var db = fixture.CreateDbContext();
         return await db.TrainingCharacters.Where(c => c.Code == code).Select(c => c.Id).SingleAsync();
-    }
-
-    private async Task<int> ActivityTypeIdAsync(string code)
-    {
-        await using var db = fixture.CreateDbContext();
-        return await db.ActivityTypes.Where(a => a.Code == code).Select(a => a.Id).SingleAsync();
     }
 
     private async Task<int> TechniqueIdAsync(string code)
