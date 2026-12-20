@@ -2,7 +2,7 @@
 
 > Name: **MatForge**.
 > Engineering thesis project: *A web system supporting progress analysis of grappling-sport athletes.*
-> Version: 0.1 (17 Oct 2026). Author: Piotr Sarnecki.
+> Author: Piotr Sarnecki.
 
 ## How to use this specification
 
@@ -44,7 +44,7 @@
 ├─ docs/design/                     mockups and other visual references (for example a Figma PDF)
 ├─ src/
 │  ├─ MatForge.Data/        Entities/, Enums/, Migrations/, Seed/ (JSON), AppDbContext, ICurrentUser
-│  ├─ MatForge.Application/ Features/ (per feature: service + interface, DTOs, validators, mapper), Analytics/ (Calculators/, Rules/)
+│  ├─ MatForge.Application/ Features/ (per feature: service + interface, DTOs, validators, mapper; Analytics/ also has Calculators/ and Rules/)
 │  └─ MatForge.Api/         Controllers/, Infrastructure/ (exception handler, validation filter, CurrentUser), Program.cs, wwwroot/ (built frontend, git-ignored)
 ├─ tests/
 │  ├─ MatForge.UnitTests/         pure logic (calculators, rules, validators)

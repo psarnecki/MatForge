@@ -4,31 +4,31 @@ Work in order. Each task is a small, testable increment with its own Definition 
 
 ## Phase 1: Skeleton
 
-**T01 Repository and tooling** (MUST)
+**T01 Repository and tooling** (MUST, done)
 - Solution file in the repository root (whatever `dotnet new sln` creates; `.slnx` in the .NET 10 SDK, or `--format sln` if the IDE cannot open it) with 3 projects (`MatForge.Api`, `.Application`, `.Data`) and 2 test projects (`MatForge.UnitTests`, `MatForge.IntegrationTests`), the `Dockerfile` and `.dockerignore` in the root, the API's `wwwroot/` git-ignored, `.editorconfig`, `Directory.Build.props` (nullable, warnings as errors), `.gitignore`, `.git/info/exclude` entries for the agent files (`CLAUDE.md`, `.claude/`, `.cursor/`).
 - `docker-compose.yml` with `db` and `app`; `.env.example`; `/health` endpoint. The app's Dockerfile builds the API now; the frontend stage is added in T04.
 - Accept: `docker compose up --build` starts everything; `GET /health` returns 200.
 
-**T02 Data model, database, seeding** [01, 07] (MUST)
+**T02 Data model, database, seeding** [01, 07] (MUST, done)
 - All entities (including the `TechniqueCategoryDiscipline` and `PositionDiscipline` link tables), enums, EF Core mapping (string enums, precision, indexes, check constraint, delete behavior), first migration.
 - Dictionary seeder from JSON files per `07-seed-data.md`; idempotent; it also syncs the category-discipline and position-discipline links.
 - Extend `GET /health` (from T01) with a database check (`AppDbContext.Database.CanConnectAsync()`): it returns 200 only when the database is reachable.
 - Integration test setup (first use): the `MatForge.IntegrationTests` project with one SQL Server container per test run (Testcontainers) that applies the production migrations. No `WebApplicationFactory` yet.
 - Accept: fresh database gets all dictionaries; running the seeder twice changes nothing; an integration test proves idempotence and unique codes. If Testcontainers cannot be made to work in reasonable time, ask the author; the fallback is SQLite in memory.
 
-**T03 Auth, current user, isolation filter** [02 §2, 01 §1] (MUST)
+**T03 Auth, current user, isolation filter** [02 §2, 01 §1] (MUST, done)
 - Identity with cookie auth, register/login/logout, `401` for unauthenticated, `ICurrentUser`, global query filters, `GET/PUT/DELETE /api/me`.
 - Global exception handler and validation filter (ProblemDetails formats from `02-api.md`).
 - Integration test setup: extend the T02 fixture with `WebApplicationFactory` and a helper that creates two logged-in users.
 - Accept: integration tests pass for register → login → `GET /api/me` → logout → `401`, and a DbContext-level test (also in `MatForge.IntegrationTests`, on the container database) proves the isolation filter (two stub `ICurrentUser`s: a row added for user A is invisible to user B). Endpoint-level isolation tests start in T05 (clubs).
 
-**T04 Frontend skeleton** [04 §1-3] (MUST)
+**T04 Frontend skeleton** [04 §1-3] (MUST, done)
 - Vite + React + TypeScript project, `tokens.css` with the design tokens, fonts, `apiFetch`, hand-written DTO types (`src/types.ts`), UI texts in `src/texts.ts`, React Router, a few own small components (Button, Field, Select, Dialog, Toast), responsive app shell (black top bar with links on desktop / with a hamburger side menu on phone), login and register screens, auth guard.
 - Accept: user can register and log in from the UI at 390 px and 1440 px; unauthenticated users are redirected to `/login`; the Dockerfile builds the frontend and `docker compose up --build` serves it from the API at `localhost:8080`.
 
 ## Phase 2: Profile and sessions
 
-**T05 Lookups, clubs, belts, profile** [02 §3-4, 04 §4.9] (MUST)
+**T05 Lookups, clubs, belts, profile** [02 §3-4, 04 §4.9] (MUST, done)
 - `GET /api/lookups`, clubs CRUD (409 rules), `PUT /api/me/belts`, profile screen.
 - Accept: club in use cannot be deleted (409, message shown in UI); belt must match discipline (400); isolation tests for clubs.
 
