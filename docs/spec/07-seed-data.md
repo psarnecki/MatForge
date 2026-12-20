@@ -2,7 +2,7 @@
 
 Contents of the read-only dictionaries (D-08). The seeder reads JSON files derived from these tables (`Code` is the stable key, and for belts and formats the pair `DisciplineId` + `Code`; `Name` and `SortOrder` may change later; codes never change).
 
-**Review request for the author:** go through the technique and position lists as a practitioner and mark what to add, remove, or rename. Order in each table is the `SortOrder`. Pay special attention to the throws and takedowns (judo, wrestling, sambo) and to which categories each discipline sees (section "Technique categories").
+Order in each table is the `SortOrder`.
 
 ## Disciplines and formats
 
