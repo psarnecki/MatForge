@@ -33,7 +33,7 @@ Identity API endpoints are mapped under `/api/auth` (`MapGroup("/api/auth").MapI
 |---|---|---|
 | POST | `/api/auth/register` | `{ email, password }`. Password rules are the ASP.NET Core Identity defaults (at least 6 characters, one uppercase letter, one lowercase letter, one digit, and one non-alphanumeric character); the server's error messages are shown in the form. |
 | POST | `/api/auth/login?useCookies=true` | `{ email, password }`. Sets an HttpOnly cookie. |
-| POST | `/api/auth/logout` | **Custom endpoint**: the Identity API endpoints of .NET 8/9 have no logout (the Microsoft docs show a small custom one calling `SignInManager.SignOutAsync()`). If the installed version has a built-in one, use it instead. Updates the user's security stamp, then signs out; the stamp is checked on every request, so every cookie of that user stops working, also on other devices (D-56). `204`. |
+| POST | `/api/auth/logout` | **Custom endpoint**: the Identity API endpoints have no logout (the Microsoft docs show a small custom one calling `SignInManager.SignOutAsync()`). Updates the user's security stamp, then signs out; the stamp is checked on every request, so every cookie of that user stops working, also on other devices (D-56). `204`. |
 | GET | `/api/me` | `{ id, email, firstName, lastName, clubs[], belts[] }` |
 | PUT | `/api/me` | `{ firstName, lastName }`. Both are trimmed. `firstName` is required and cannot be empty (`400`); `lastName` is optional, and an empty value is saved as `null` (D-36). |
 | DELETE | `/api/me` | Deletes the account and all data. `204`. |

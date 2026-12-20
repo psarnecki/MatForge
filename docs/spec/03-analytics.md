@@ -6,7 +6,7 @@ This is the core of the thesis. Every number here must be reproducible by a unit
 
 Analytics run in two steps:
 
-1. **Load**: one query per endpoint projects the minimum needed rows into small immutable records (for example `RoundRow(Date, Result, TechniqueId, CategoryId, PositionId, DisciplineId, FormatId)`).
+1. **Load**: one query per endpoint projects the minimum needed rows into small immutable records (for example `RoundRow(Date, Result, TechniqueId, CategoryId, PositionId, DisciplineId, FormatId)`). Insights are the exception: they run three queries, for rounds, competitions, and the "Other" ids (D-45 (7)).
 2. **Calculate**: pure classes (no database, no clock) turn those records into the response. Unit tests exercise only this step, with in-memory lists.
 
 Insight rules are separate classes implementing `IInsightRule` (one rule = one class), registered in DI. Adding a rule never edits existing code (open/closed). This is the one place where an interface with many implementations is justified.
