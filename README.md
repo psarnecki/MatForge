@@ -154,7 +154,7 @@ All endpoints except register and login need the auth cookie. Swagger UI lists e
 - **Profile**: `GET`, `PUT`, `DELETE /api/me`; `PUT /api/me/belts`
 - **Dictionaries**: `GET /api/lookups`
 - **Clubs**: `GET`, `POST /api/clubs`; `PUT`, `DELETE /api/clubs/{id}`
-- **Sessions**: `GET /api/sessions?from=&to=`, `POST /api/sessions`; `GET`, `PUT`, `DELETE /api/sessions/{id}`
+- **Sessions**: `GET /api/sessions?from=&to=&kind=` (`from` and `to` required, at most 400 days apart; `kind` optional), `POST /api/sessions`; `GET`, `PUT`, `DELETE /api/sessions/{id}`
 - **Competitions**: `GET`, `POST /api/competitions`; `GET`, `PUT`, `DELETE /api/competitions/{id}`
 - **Goals**: `GET`, `POST /api/goals`; `GET`, `PUT`, `DELETE /api/goals/{id}`
 - **Materials**: `GET`, `POST /api/materials`; `PUT`, `DELETE /api/materials/{id}`; `PATCH /api/materials/{id}/status`
